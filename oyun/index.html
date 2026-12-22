@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Il colpo</title>
+<meta name="claude:search" content="A story game for Turkish speakers learning Italian by typing, starting at A1. The player writes their own lines to characters in a small Italian hill town, explores places, listens and keeps a notebook. Looks like a 1960s Italian heist film poster in night blue, cream, tomato red and mustard. İtalyanca öğreten, yazarak oynanan hikâye oyunu.">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Jost:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<div id="oyun">
+  <header id="ust">
+    <b>Il colpo</b><span id="yer"></span>
+    <button id="d-defter" type="button">Defter</button>
+    <button id="d-ayar" type="button">Ayarlar</button>
+  </header>
+  <main>
+    <div id="resim"></div>
+    <div id="sag">
+      <section id="soz" aria-live="polite"></section>
+      <section id="alt"></section>
+    </div>
+  </main>
+</div>
+<div id="kelime" hidden role="status"></div>
+<div id="perde" hidden><div id="pano" role="dialog" aria-modal="true" aria-labelledby="pano-ad"></div></div>
+<script src="sozluk.js"></script>
+<script src="kisiler.js"></script>
+<script src="sahneler.js"></script>
+<script src="konusma.js"></script>
+<script src="bolumler/bolum01.js"></script>
+<script src="motor.js"></script>
+</body>
+</html>

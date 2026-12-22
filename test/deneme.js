@@ -1,0 +1,27 @@
+/* node test/deneme.js — sözlük kapsamı, hazır örneklerin işlemesi ve düzeltme kuralları. */
+global.window = global; const fs = require("fs"), vm = require("vm"), path = require("path");
+const D = path.join(__dirname, "../oyun"); for (const f of ["sozluk.js", "kisiler.js", "konusma.js", ...fs.readdirSync(D + "/bolumler").sort().map(x => "bolumler/" + x)]) vm.runInThisContext(fs.readFileSync(path.join(D, f), "utf8"), f);
+Oyun.S = { ad: "Cem", gercek: {} }; const K = Oyun.konusma; let hata = 0; const kotu = (...a) => { hata++; console.log("✗", ...a); };
+const eksik = new Set(), kontrol = t => { for (const w of t.replace(/\{ad\}/g, "").match(/\p{L}+'|\p{L}+/gu) || []) if (!Oyun.sozluk.bak(w) && !/^(Sergio|Pina|Nico|Teresa|Moretti|Lucca|Roccamora|Portosereno|Kaan|Cem|Ankara|İzmir)$/.test(w)) eksik.add(w); };
+for (const b of Object.values(Oyun.bolumler)) for (const s of b.sahneler) for (const a of s.adimlar) {
+  for (const L of [a.satirlar, a.acilis, a.kapanis, a.cevap, a.nesneler && Object.values(a.nesneler)]) L?.forEach(x => kontrol(x.it));
+  for (const y of a.yerler || []) y.yazi && kontrol(y.yazi);
+  if (a.kart?.length > 6) kotu(a.id, "kart 6 satırdan uzun");
+  for (const h of a.hedefler || []) { for (const L of [h.soru, h.basit, h.gec]) L?.forEach(x => kontrol(x.it)); kontrol(h.ipucu[2]); if (!h.gec && a.tur !== "rapor") kotu(a.id, h.id, "gec yok"); if (!h.basit && a.tur !== "rapor") kotu(a.id, h.id, "basit yok"); }
+  for (const n of a.niyetler || []) (typeof n.cevap === "function" ? ["valigia non ho", "male", "mare", "autobus", "sonno", "bagnato", "stanco", "piccola", "zaino"].flatMap(t => { try { return n.cevap({ t, ad: "Cem", sehir: "Ankara" }); } catch { return []; } }) : n.cevap).forEach(x => kontrol(x.it));
+  if (a.tur === "sohbet" && !a.acilis && !a.hedefler[0].soru) kotu(a.id, "karakter sahneye sözsüz başlıyor");
+  if (a.tur === "sohbet") { const tamam = []; for (const h of a.hedefler) { const y = K.yerel(a, { tamam }, h.ipucu[2]); if (!y.hedefler.includes(h.id)) kotu(a.id, h.id, "örnek tanınmadı:", h.ipucu[2]); if (y.duz.length) kotu("örnek düzeltildi", h.ipucu[2], y.duz); if (!y.emin) console.log("  (emin değil)", h.ipucu[2]); tamam.push(h.id); } }
+}
+if (eksik.size) kotu("sözlükte yok:", [...eksik].join(", "));
+const A = id => Object.values(Oyun.bolumler).flatMap(b => b.sahneler.flatMap(s => s.adimlar)).find(a => a.id === id);
+const D1 = (g, bek, bag) => { const y = K.duzelt(g, bag); if (y.temiz !== bek) kotu("düzelt", g, "→", y.temiz, "| beklenen", bek); };
+[["mi chiamo e Cem", "Mi chiamo Cem."], ["Mi chiamo è Cem", "Mi chiamo Cem."], ["io chiamo Cem", "Mi chiamo Cem."], ["sono di turchia", "Vengo dalla Turchia."], ["ho una zaino", "Ho uno zaino."], ["ho un valigia", "Ho una valigia."], ["c e due sedie", "Ci sono due sedie."], ["ci sono una finestra", "C'è una finestra."],
+ ["non ce un havlu", "Non c'è un asciugamano."], ["Non c'è un havlu", "Non c'è un asciugamano."], ["sono fame", "Ho fame."], ["ho stanco", "Sono stanco."], ["sono stanca", "Sono stanco."], ["la autobus e rotto", "L'autobus è rotto."], ["ho perso la anahtar", "Ho perso la chiave."], ["dove e la casa di Teresa", "Dov'è la casa di Teresa?"], ["ci sono tre libro", "Ci sono tre libri."],
+ ["c'è un'albergo", "C'è un albergo."], ["C'è una luce nella scuola", "C'è una luce nella scuola."], ["Ho un amico e una sorella", "Ho un amico e una sorella."], ["l'autobus è rotto", "L'autobus è rotto."], ["non ci sono gli occhiali", "Non ci sono gli occhiali."], ["Il caffè è caldo", "Il caffè è caldo."], ["ho due caffè", "Ho due caffè."], ["si, sono solo", "Sì, sono solo."], ["Ho freddo", "Ho freddo."],
+ ["Sono turco e sono stanco", "Sono turco e sono stanco."], ["Ho sete e fame", "Ho sete e fame."], ["c'è il mare e ci sono molte macchine", "C'è il mare e ci sono molte macchine."], ["Teresa è un'insegnante", "Teresa è un'insegnante."], ["un işik nella scuola", "Una luce nella scuola."], ["non trovo gli gözlük", "Non trovo gli occhiali."]].forEach(x => D1(...x));
+D1("come stai signora", "Come sta signora?", { lei: true }); D1("sono istanbul", "Sono di İstanbul.", { nereli: true });
+const Y = (id, tamam, g, hedef, ad) => { const y = K.yerel(A(id), { tamam }, g); if (y.hedefler.join() !== hedef) kotu("yerel", id, g, "→", y.hedefler.join() || "-", "| beklenen", hedef || "-"); if (ad && y.gercek.ad !== ad) kotu("ad", g, y.gercek.ad); };
+Y("o3", [], "Cem", "ad", "Cem"); Y("o3", [], "ciao sergio sono cem", "ad", "Cem"); Y("o3", [], "Mi chiamo Cem e sono di Ankara", "ad,nereli", "Cem"); Y("o3", [], "ben cem", "ad", "Cem"); Y("o3", ["ad"], "Izmir", "nereli"); Y("o3", ["ad"], "sono turco", "nereli"); Y("o3", [], "sono turco", "nereli");
+Y("o3", ["ad", "nereli"], "no", "canta"); Y("o3", ["ad", "nereli"], "si ho una bavul", "canta"); Y("o6", [], "c'è un altro autobus", "baska"); Y("o8", [], "no", "anladin"); Y("o8", [], "si c'è", ""); Y("o8", ["anladin"], "come stai", "nesi"); Y("m4", ["otelpina"], "no albero, albergo!", "albero");
+Y("b5", ["hal"], "c'è un otel?", "otel"); Y("b5", ["hal", "otel"], "chi è teresa? dov'è la casa?", "kim,nerede"); Y("b2", ["ad2", "neden"], "no sono turco", "millet"); Y("d6", [], "non c'è havlu", "havlu"); Y("d4", [], "ci sono tre libri", ""); Y("d4", [], "c'è una chiave", "masa"); Y("d4", ["masa"], "no", "gozluk"); Y("g2", [], "c'è un ışık nella scuola", "isik"); Y("k5", ["nasil"], "hai una camera?", "oda"); Y("k3", [], "buonasera sono cem", "ad3", "Cem");
+console.log(hata ? hata + " sorun" : "Hepsi tamam"); process.exitCode = hata ? 1 : 0;
