@@ -9,20 +9,21 @@
 4. **Gör.** Karakter anlama tepki verir ve doğru biçimi kendi cümlesinde kullanır.
 5. **Serbest kullan.** Aynı yapı aynı bölümün sonunda ve sonraki bölümlerde *başka bir iş için* gerekir.
 
-## Destek zamanla azalır
-| Bölüm | Yazmadan önce görünen destek | Beklenen uzunluk |
-|---|---|---|
-| 1–3 | Türkçe amaç + örnek kalıp + birkaç kelime | 1 kısa cümle |
-| 4–8 | Türkçe amaç + birkaç kelime | 1–3 cümle |
-| 9–12 | Kısa amaç (İtalyanca, dokununca Türkçesi) | 2–5 cümle |
-| 13–15 | Sadece durum | Oyuncu karar verir, bölüm sonunda 6–12 cümle |
+## Anlam ve destek (kullanıcı isteği, 1 Ocak 2027)
+- **Ne söyleneceği verilir, nasıl söyleneceği verilmez.** Yazmadan önce sadece Türkçe amaç görünür. Kalıp, kelime ve Türkçe karşılık gösterilmez.
+- **Kopya diyalogdan çekilir.** Oyuncudan istenen her cümlenin örneği, kelimeleriyle birlikte, daha önce bir karakterin ağzından geçmiş olmalı. `test/deneme.js` ipucunda gösterilen örneği denetler, kelimeleri yazan kişi denetler.
+- **Anlam bağlamdan çıkar.** Her replikte kısa bir Türkçe hareket (*jest*) vardır: anlamı sezdirir, çevirmez. Yeni kelime önce bir nesne ya da hareketle duyulur, oyuncudan sonra istenir.
+- Kelimeye dokununca çeviri değil, duyulduğu öbür cümleler çıkar. **Anlamlar bölüm bitince** toplu verilir.
+- Açıklama kartlarına da kelime karşılığı yazılmaz.
+- Çeviri hiçbir bölümde geri gelmez. Beklenen uzunluk: 1–3 bir kısa cümle, 4–8 1–3 cümle, 9–12 2–5 cümle, 13–15 oyuncu karar verir (bölüm sonunda 6–12 cümle). 9'dan sonra amaç da İtalyancaya döner.
 
-**İpucu düğmesi her bölümde aynı:** 1. kelimeler → 2. cümlenin başı → 3. örnek cevap. Örneği gören oyuncu yine kendi cümlesini yazar. Ceza yoktur.
-**Anlatım dili:** 1–8 Türkçe. 9'dan sonra kısa anlatımlar yavaş yavaş İtalyanca, Türkçesi dokununca açılır. Dilbilgisi kartları hep Türkçe.
+**İpucu sadece yanlıştan sonra (ya da *Non capisco* deyince) gelir:** 1. diyalogdaki örnek cümle → 2. neye bakacağı → 3. cümlenin başı.
+**Anlatım dili:** 1–8 Türkçe. 9'dan sonra kısa anlatımlar yavaş yavaş İtalyanca. Dilbilgisi kartları hep Türkçe.
 
 ## Düzeltme
-- Önce anlam: anlaşılıyorsa sahne ilerler.
-- Sonra **temiz kopya:** oyuncunun cümlesinin doğru hâli. Oyuncunun anlatımı korunur, süslenmez.
+- **Doğru yazınca hikâye sürer.** Kesin bir hata varsa sahne bekler: yanlış parça işaretlenir, doğrusu söylenmeden ipucu verilir, oyuncu yeniden yazar. Büyük harf, noktalama ve eksik aksan hata sayılmaz.
+- **Kapı değildir:** ikinci yanlıştan sonra "Böyle geç" çıkar. Geçince doğrusu gösterilir.
+- **Temiz kopya** ancak geçince ya da sadece aksan eksikse görünür. Oyuncunun anlatımı korunur, süslenmez.
 - En çok **2 düzeltme**, her biri tek satır Türkçe neden. Öncelik: anlamı bozan → bu bölümün konusu → sık tekrarlanan. Gerisi söylenmez.
 - Kabul edilebilir başka bir ifade hata diye gösterilmez.
 - "Tekrar söyle" düğmesi isteğe bağlıdır.
@@ -105,4 +106,6 @@ Kullanıcı tekrara boğulmak istemiyor. Ama hiç geri gelmeyen şey de unutulur
 - [ ] Eski 2–3 konu yeni bir durumda gerekti mi?
 - [ ] Cevap şıkkı ya da "şu yapıyı kullan" emri var mı? Varsa kaldır.
 - [ ] Her İtalyanca cümle tek tek kontrol edildi mi?
-- [ ] Hatalı ama anlaşılır cevaplarla sahne ilerliyor mu?
+- [ ] Oyuncudan istenen her cümlenin örneği ve kelimeleri daha önce diyalogda geçti mi?
+- [ ] Her replik, çeviri olmadan jest ve durumdan anlaşılıyor mu?
+- [ ] Hatalı cevapta ipucu geliyor, "Böyle geç" ile yine de ilerlenebiliyor mu?

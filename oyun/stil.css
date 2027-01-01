@@ -18,7 +18,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 #resim{flex:0 0 38%;overflow:hidden;background:var(--koyu);transition:flex-basis .2s}
 #resim svg{display:block;width:100%;height:100%}
 #sag{flex:1;min-height:0;display:flex;flex-direction:column}
-#soz{flex:1;min-height:0;overflow-y:auto;padding:14px 16px 10px;overscroll-behavior:contain}
+#soz{position:relative;flex:1;min-height:0;overflow-y:auto;padding:14px 16px 10px;overscroll-behavior:contain}
 #alt{background:var(--koyu);padding:10px 16px max(12px,env(safe-area-inset-bottom));max-height:66%;overflow-y:auto;flex:none}
 #alt:empty{display:none}
 .yaziyor #resim{flex-basis:88px}
@@ -108,3 +108,12 @@ textarea::placeholder{color:#6d6350;opacity:1}
   #perde{align-items:center}
 }
 @media(max-height:560px) and (max-width:899px){#resim{flex-basis:24%}}
+
+.jest{font-size:16px;line-height:1.35;color:var(--krem2);font-style:italic;margin-bottom:2px}
+.eski{border-bottom:2px solid var(--orta);margin-bottom:14px;padding-bottom:10px;font-size:17px}
+.eski div{margin-bottom:5px}.eski i{font-style:normal;color:var(--krem2);font-size:15px}
+.eskiit{display:inline}.eskiit .k{cursor:help}
+.ipucu p+p{margin-top:5px}.ipucu b{color:var(--hardal)}
+.ipucu u{text-decoration:underline wavy var(--domates) 2px;text-underline-offset:4px;font-weight:600}
+#kelime .yer{display:block;font-weight:600;font-size:16px;line-height:1.3;margin-top:3px}
+.secili{filter:brightness(1.35) saturate(1.2)}

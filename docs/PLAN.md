@@ -20,8 +20,8 @@ Oyuncu Türk ve **erkek**. Roccamora'da otobüsü bozulduğu için kalır, küç
 ## Mekanik
 1. **Söyle:** Oyuncu ne diyeceğini yazar. Her sahnede açık bir amacı vardır ("Greco'nun cumartesi nerede olacağını öğren").
 2. **Gez:** Haritadan yer seçer. Yer seçmek cevap şıkkı sayılmaz.
-3. **Türkçe kaçış:** Bilmediği kelimeyi Türkçe yazabilir. *Ho perso la anahtar.* → *La chiave? Hai perso la chiave?* Karakter doğrusunu konuşmanın içinde söyler.
-4. **Yardım:** *Non capisco* ya da *Puoi ripetere?* her zaman işe yarar, karakter basitleştirir. Ayrıca kademeli ipucu düğmesi vardır.
+3. **Türkçe kaçış:** Bilmediği kelimeyi Türkçe yazabilir. Karakter İtalyancasını söyler (*Un asciugamano?*), oyuncu cümlesini onunla yeniden kurar.
+4. **Yardım:** *Non capisco* her zaman işe yarar, karakter basitleştirir. İpucu yanlış cevaptan sonra kademeli gelir. Türkçe çeviri yoktur; kelimelerin anlamı bölüm sonunda verilir (`OGRETIM.md`).
 5. **Yalan defteri:** Sahte kimlik hakkında söylenenler kaydedilir. Çelişki olursa karakterler fark eder, oyuncu kendini açıklamak zorunda kalır.
 6. **Güven:** Karakterlerin güveni artar ve azalır. Dil hatası güveni düşürmez, kabalık ve çelişki düşürür.
 7. **Çıkmaz yok:** Başarısızlık hikâyeyi başka yola sokar. Kapı kapanırsa daha zor bir yol açılır.

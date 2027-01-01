@@ -73,7 +73,7 @@ Limit biterse (`rate_limited`), izin yoksa (`not_granted`) ya da sayfa Claude d�
 - Mikrofon (`dictation`) varsa düğme görünür. Çevrilen yazı gönderilmeden önce kutuda düzenlenebilir.
 
 ## Bir sahnenin verisi
-`id`, `yer`, `kisi`, `giris`, `amac`, `hedefler`, `zorunlu`, `kontrol` (yerel kurallar), `serbest` (true/false), `bilgi` (karakterin bildikleri), `ipuclari` (3 kademe), `yedek`, `sonuclar` (bayraklar, sonraki sahne).
+Güncel alanlar `oyun/motor.js` başındaki açıklamadadır. Her hedefte `amac`, `basit`, `ipucu` (diyalogdaki örnek, dürtme, başlangıç), `ornek`, `gec`; her bölümde `jest` (replik → hareket) bulunur. `tr` alanı ancak bölüm bitince gösterilir.
 
 ## Görünüş
 - **Hava:** 1960'ların İtalyan soygun filmi afişi. Düz renk alanları, kalın biçimler, hafif baskı dokusu.

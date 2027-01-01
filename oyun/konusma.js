@@ -19,10 +19,10 @@ window.Oyun = window.Oyun || {};
   function duzelt(metin, bag = {}) {
     let t = " " + metin.normalize("NFC").replace(/[’‘`´]/g, "'").replace(/\s+/g, " ").trim() + " ";
     const liste = [];
-    const D = (r, yeni, neden, tur) => { t = t.replace(r, (...a) => {
+    const D = (r, yeni, neden, tur, tk) => { t = t.replace(r, (...a) => {
       const m = a[0], y = typeof yeni === "function" ? yeni(...a) : yeni.replace(/\$(\d)/g, (_, i) => a[i] ?? "");
       if (y == null || y === m) return m;
-      if (neden) liste.push({ yanlis: m.trim(), dogru: y.trim(), neden: typeof neden === "function" ? neden(...a) : neden, tur });
+      if (neden) liste.push({ yanlis: m.trim(), dogru: y.trim(), neden: typeof neden === "function" ? neden(...a) : neden, tur, ...(tk ? { turkce: tk } : {}) });
       return y; }); };
 
     // Türkçe kelimeler
@@ -30,9 +30,9 @@ window.Oyun = window.Oyun || {};
       if (["su", "park", "ev", "oda", "bar"].includes(k) && isim[k]) continue;
       const n = isim[sade(turkce[k])], cog = turkce[k] === "occhiale";
       D(re("(?:(un'|l'|uno|una|un|il|lo|la|gli|i)\\s*)?" + k.replace(/ı/g, "[ıi]").replace(/ş/g, "[şs]").replace(/ç/g, "[çc]").replace(/ö/g, "[öo]").replace(/ü/g, "[üu]")),
-        (m, a) => (SOZ[m.toLowerCase()] ? m : (a ? (cog ? "gli " : /^u/i.test(a) ? belirsiz(n) : belirli(n)) + " " : "").replace("' ", "'") + (cog ? n.c : n.t)), () => `${k} = ${cog ? "gli occhiali" : Oyun.sozluk.artikelli(n)}`, "kelime");
+        (m, a) => (SOZ[m.toLowerCase()] ? m : (a ? (cog ? "gli " : /^u/i.test(a) ? belirsiz(n) : belirli(n)) + " " : "").replace("' ", "'") + (cog ? n.c : n.t)), () => `${k} = ${cog ? "gli occhiali" : Oyun.sozluk.artikelli(n)}`, "kelime", cog ? "gli occhiali" : Oyun.sozluk.artikelli(n));
     }
-    for (const k in sifat) D(re(k.replace(/ı/g, "[ıi]")), m => SOZ[m.toLowerCase()] ? m : sifat[k], `${k} = ${sifat[k]}`, "kelime");
+    for (const k in sifat) D(re(k.replace(/ı/g, "[ıi]")), m => SOZ[m.toLowerCase()] ? m : sifat[k], `${k} = ${sifat[k]}`, "kelime", sifat[k]);
 
     // aksan ve kesme işareti: sessizce
     D(re("c'?\\s?[eé]|c'\\s?è|ce(?=\\s+(?:un|una|uno|il|la|lo|l'))"), "c'è");
@@ -199,10 +199,11 @@ Kurallar:
 - Türkçe kelime yazarsa anla ve İtalyancasını repliğinde kullan. Dil hatasına kızma; doğru biçimi doğal olarak geri söyle.
 - "hedefler": yalnızca bu mesajla gerçekten yerine gelen hedeflerin kimlikleri. Hatalı ama anlaşılır İtalyanca yeterlidir.
 - "temiz": oyuncunun cümlesinin doğru hâli. Onun anlatımını koru, süsleme.
-- "duzeltmeler": en çok 2. Yalnızca KESİN dil hataları. Öncelik: anlamı bozan, sonra bölümün konusu. Büyük harf, noktalama ve eksik aksan hata değildir. Kabul edilebilir ifadeyi düzeltme. Emin değilsen boş bırak. "neden" tek kısa Türkçe satır.
+- "duzeltmeler": en çok 2. Yalnızca KESİN dil hataları. Öncelik: anlamı bozan, sonra bölümün konusu. Büyük harf, noktalama ve eksik aksan hata değildir. Kabul edilebilir ifadeyi düzeltme. Emin değilsen boş bırak: düzeltme yazarsan oyun oyuncuyu durdurur ve cümlesini yeniden yazdırır. "neden" tek kısa Türkçe satır. "ipucu": doğru biçimi SÖYLEMEDEN nereye bakacağını gösteren tek kısa Türkçe satır. Türkçe kelime kullandıysa "tur": "kelime", "turkce": o kelimenin artikelli İtalyancası.
+- "jest": repliğin anlamını sezdiren kısa Türkçe hareket (en çok 12 kelime). Repliğin çevirisi değildir, yeni bir olay eklemez.
 - "guven": -1 kabalık, 1 belirgin nezaket, yoksa 0.
 Yalnızca şu biçimde JSON ver:
-{"anlasildi":true,"replik":"...","ceviri":"replikin Türkçesi","hedefler":[],"guven":0,"gercekler":{},"temiz":"...","duzeltmeler":[{"yanlis":"...","dogru":"...","neden":"...","tur":"artikel|fiil|kelime|edat|uyum|olumsuz|diger"}]}`;
+{"anlasildi":true,"replik":"...","ceviri":"repliğin Türkçesi","jest":"...","hedefler":[],"guven":0,"gercekler":{},"temiz":"...","duzeltmeler":[{"yanlis":"...","dogru":"...","neden":"...","ipucu":"...","tur":"artikel|ci|avere|fiil|kelime|edat|uyum|olumsuz|cogul|diger"}]}`;
 
   async function claudeSor({ adim, durum, metin, son, bolum, sinyal, hatalar }) {
     if (kapali) throw { code: kapali };
@@ -224,9 +225,9 @@ Yalnızca şu biçimde JSON ver:
     const yazi = (x, n) => typeof x === "string" ? x.trim().slice(0, n) : "", g = {};
     for (const k of ["ad", "sehir"]) { const v = yazi(c.gercekler?.[k], 40); if (v && /^[\p{L} .'-]+$/u.test(v)) g[k] = v; }
     const govde = duz(metin);
-    return { anlasildi: c.anlasildi !== false, replik: yazi(c.replik, 400), ceviri: yazi(c.ceviri, 400),
+    return { anlasildi: c.anlasildi !== false, replik: yazi(c.replik, 400), ceviri: yazi(c.ceviri, 400), jest: yazi(c.jest, 140),
       hedefler: (Array.isArray(c.hedefler) ? c.hedefler : []).filter(h => acik.some(a => a.id === h)), guven: Math.max(-1, Math.min(1, Math.round(Number(c.guven) || 0))), gercek: g, temiz: yazi(c.temiz, 900) || metin,
-      duz: (Array.isArray(c.duzeltmeler) ? c.duzeltmeler : []).map(d => ({ yanlis: yazi(d?.yanlis, 120), dogru: yazi(d?.dogru, 120), neden: yazi(d?.neden, 140), tur: yazi(d?.tur, 20) || "diger" }))
+      duz: (Array.isArray(c.duzeltmeler) ? c.duzeltmeler : []).map(d => ({ yanlis: yazi(d?.yanlis, 120), dogru: yazi(d?.dogru, 120), neden: yazi(d?.neden, 140), ipucu: yazi(d?.ipucu, 160), tur: yazi(d?.tur, 20) || "diger", ...(yazi(d?.turkce, 40) ? { turkce: yazi(d.turkce, 40) } : {}) }))
         .filter(d => d.yanlis && d.dogru && duz(d.yanlis) !== duz(d.dogru) && govde.includes(duz(d.yanlis))).slice(0, 2) };
   }
 

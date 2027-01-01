@@ -42,6 +42,7 @@ gatto,gatti,m,kedi
 insegnante,insegnanti,mf,öğretmen
 lampada,lampade,f,lamba
 lavoro,lavori,m,iş
+lago,laghi,m,göl
 letto,letti,m,yatak
 libro,libri,m,kitap
 linea,linee,f,hat
@@ -308,6 +309,7 @@ vecchia=eski; yaşlı (dişi)
 vecchie=eski; yaşlı (dişi, çoğul)
 vecchio=eski; yaşlı (eril)
 ventisette=yirmi yedi
+ventiquattro=yirmi dört
 verde=yeşil
 vero=doğru; vero? = değil mi
 vicino=yakın

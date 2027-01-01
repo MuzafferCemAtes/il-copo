@@ -2,17 +2,24 @@
 global.window = global; const fs = require("fs"), vm = require("vm"), path = require("path");
 const D = path.join(__dirname, "../oyun"); for (const f of ["sozluk.js", "kisiler.js", "konusma.js", ...fs.readdirSync(D + "/bolumler").sort().map(x => "bolumler/" + x)]) vm.runInThisContext(fs.readFileSync(path.join(D, f), "utf8"), f);
 Oyun.S = { ad: "Cem", gercek: {} }; const K = Oyun.konusma; let hata = 0; const kotu = (...a) => { hata++; console.log("✗", ...a); };
-const eksik = new Set(), kontrol = t => { for (const w of t.replace(/\{ad\}/g, "").match(/\p{L}+'|\p{L}+/gu) || []) if (!Oyun.sozluk.bak(w) && !/^(Sergio|Pina|Nico|Teresa|Moretti|Lucca|Roccamora|Portosereno|Kaan|Cem|Ankara|İzmir)$/.test(w)) eksik.add(w); };
+const eksik = new Set(), kontrol = t => { for (const w of t.replace(/\{ad\}/g, "").match(/\p{L}+'|\p{L}+/gu) || []) if (!Oyun.sozluk.bak(w) && !/^(Sergio|Pina|Nico|Teresa|Moretti|Lucca|Roccamora|Portosereno|Kaan|Cem|Ankara|Carla|ALBERGO|MIRALAGO|İzmir)$/.test(w)) eksik.add(w); };
 for (const b of Object.values(Oyun.bolumler)) for (const s of b.sahneler) for (const a of s.adimlar) {
   for (const L of [a.satirlar, a.acilis, a.kapanis, a.cevap, a.nesneler && Object.values(a.nesneler)]) L?.forEach(x => kontrol(x.it));
   for (const y of a.yerler || []) y.yazi && kontrol(y.yazi);
   if (a.kart?.length > 6) kotu(a.id, "kart 6 satırdan uzun");
-  for (const h of a.hedefler || []) { for (const L of [h.soru, h.basit, h.gec]) L?.forEach(x => kontrol(x.it)); kontrol(h.ipucu[2]); if (!h.gec && a.tur !== "rapor") kotu(a.id, h.id, "gec yok"); if (!h.basit && a.tur !== "rapor") kotu(a.id, h.id, "basit yok"); }
+  for (const h of a.hedefler || []) { for (const L of [h.soru, h.basit, h.gec]) L?.forEach(x => kontrol(x.it)); kontrol(h.ornek); if (!h.gec && a.tur !== "rapor") kotu(a.id, h.id, "gec yok"); if (!h.basit && a.tur !== "rapor") kotu(a.id, h.id, "basit yok"); }
   for (const n of a.niyetler || []) (typeof n.cevap === "function" ? ["valigia non ho", "male", "mare", "autobus", "sonno", "bagnato", "stanco", "piccola", "zaino"].flatMap(t => { try { return n.cevap({ t, ad: "Cem", sehir: "Ankara" }); } catch { return []; } }) : n.cevap).forEach(x => kontrol(x.it));
   if (a.tur === "sohbet" && !a.acilis && !a.hedefler[0].soru) kotu(a.id, "karakter sahneye sözsüz başlıyor");
-  if (a.tur === "sohbet") { const tamam = []; for (const h of a.hedefler) { const y = K.yerel(a, { tamam }, h.ipucu[2]); if (!y.hedefler.includes(h.id)) kotu(a.id, h.id, "örnek tanınmadı:", h.ipucu[2]); if (y.duz.length) kotu("örnek düzeltildi", h.ipucu[2], y.duz); if (!y.emin) console.log("  (emin değil)", h.ipucu[2]); tamam.push(h.id); } }
+  if (a.tur === "sohbet") { const tamam = []; for (const h of a.hedefler) { const y = K.yerel(a, { tamam }, h.ornek); if (!y.hedefler.includes(h.id)) kotu(a.id, h.id, "örnek tanınmadı:", h.ornek); if (y.duz.length) kotu("örnek düzeltildi", h.ornek, y.duz); if (!y.emin) console.log("  (emin değil)", h.ornek); tamam.push(h.id); } }
 }
 if (eksik.size) kotu("sözlükte yok:", [...eksik].join(", "));
+// Oyuncudan istenen her cümlenin örneği diyalogda DAHA ÖNCE geçmeli; her jest bir repliğe bağlı olmalı.
+for (const b of Object.values(Oyun.bolumler)) { let once = ""; const hepsi = new Set(), ekle = L => L?.forEach(x => { hepsi.add(x.it); once += "|" + x.it; });
+  for (const s of b.sahneler) for (const a of s.adimlar) { if (a.baslik && a.tur === "belge") once += "|" + a.baslik; ekle(a.satirlar); ekle(a.acilis); ekle(a.nesneler && Object.values(a.nesneler));
+    for (const h of a.hedefler || []) { ekle(h.soru); if (h.ipucu.length !== 3 || !once.toLowerCase().includes(h.ipucu[0].toLowerCase())) kotu(a.id, h.id, "ipucundaki örnek diyalogda geçmedi:", h.ipucu[0]); ekle(h.basit);
+      for (const n of (a.niyetler || []).filter(n => n.hedef === h.id)) if (Array.isArray(n.cevap)) ekle(n.cevap); } for (const n of a.niyetler || []) if (Array.isArray(n.cevap)) n.cevap.forEach(x => hepsi.add(x.it)); ekle(a.kapanis); ekle(a.cevap); }
+  for (const j in b.jest) if (!hepsi.has(j)) kotu("jestin repliği yok:", j);
+  for (const s of b.sahneler) for (const a of s.adimlar) for (const x of [...(a.tur === "replik" ? a.satirlar : []), ...(a.acilis || []), ...(a.kapanis || []), ...(a.hedefler || []).flatMap(h => h.soru || [])]) if (!b.jest[x.it]) console.log("  (jestsiz)", a.id, x.it); }
 const A = id => Object.values(Oyun.bolumler).flatMap(b => b.sahneler.flatMap(s => s.adimlar)).find(a => a.id === id);
 const D1 = (g, bek, bag) => { const y = K.duzelt(g, bag); if (y.temiz !== bek) kotu("düzelt", g, "→", y.temiz, "| beklenen", bek); };
 [["mi chiamo e Cem", "Mi chiamo Cem."], ["Mi chiamo è Cem", "Mi chiamo Cem."], ["io chiamo Cem", "Mi chiamo Cem."], ["sono di turchia", "Vengo dalla Turchia."], ["ho una zaino", "Ho uno zaino."], ["ho un valigia", "Ho una valigia."], ["c e due sedie", "Ci sono due sedie."], ["ci sono una finestra", "C'è una finestra."],

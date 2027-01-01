@@ -11,7 +11,7 @@
 - Yeni bölüm: `oyun/bolumler/bolumXX.js` yaz, `oyun/index.html` içine `<script>` satırı ekle. Adım türleri `motor.js` başında anlatılır.
 - Adım kimlikleri (`o1`, `b2`…) kayıtta tutulur ve bütün bölümlerde **tekil** olmalı. Yayımlanmış kimliği değiştirme.
 - `node test/deneme.js`: sözlük kapsamı, örnek cevaplar, düzeltme kuralları. `node test/oyna.js [klasör] [yedek|claude|bozuk|limit]`: telefon boyutunda baştan sona oynar. `oyna.js` şimdilik 1. bölüme göre yazılı.
-- Yerel kontrol hedefi tanır ama cümleyi bilinen doğru kalıplarla (`konusma.js` → `KALIP`) eşleştiremezse, bölümde 8 çağrıya kadar düzeltme için Claude'a sorar. Yeni konuların kalıpları `KALIP`'a eklenmeli.
+- Yerel kontrol hedefi tanır ama cümleyi bilinen doğru kalıplarla (`konusma.js` → `KALIP`) eşleştiremezse, bölümde 12 çağrıya kadar düzeltme için Claude'a sorar. Yeni konuların kalıpları `KALIP`'a eklenmeli.
 - Plan panosu ve yalan defteri deftere bağlı ama boşken görünmez (`S.plan`, `S.yalan`: `{t}` listesi). Yalan çelişkisi denetimi 4. bölümde yazılacak.
 
 ## Öğretilen konular
@@ -33,6 +33,7 @@
 ## Yazılırken eklenen ayrıntılar
 - Sergio Luccalı, otobüste uyuyor. Hat 7: Roccamora – Portosereno. Saat çizelgesi barda. Telefonda "Domani è domenica" dedi; otobüsün ne zaman kalkacağı **söylenmedi**.
 - Pina, 80, meydandaki pencerede oturur, iyi duymaz (*albero / albergo* şakası). İsteğe bağlı kişi, *Lei*.
+- Sergio'nun telefonda konuştuğu kişi Carla. Durakta Portosereno'daki Albergo Miralago'nun (göl kıyısında, 24 oda) reklamı var. Nico oyuncuya bir havlu attı.
 - Bar Centrale. Nico barmen değil: "Il barista non c'è." İşini sorana "Boh! È una lunga storia." der. Oyuncunun Türk olduğunu duyunca "Interessante!" dedi.
 - Teresa'nın kapısı kırmızı, meydanda. Yeşil kapıda köpek, sarı kapı sessiz (kimin olduğu belli değil).
 - Teresa: emekli öğretmen, yalnız yaşar, çok kitabı var, küpeli, gözlüğünü kafasında unutur. Okul sorulursa: "È chiusa. È una lunga storia."
@@ -52,4 +53,5 @@
 **Henüz denenmedi:** gerçek Claude çağrısı, Claude sesi, mikrofon ve bulut kaydı (denemeler sahte Claude ile yapıldı).
 
 ## Kullanıcı notları
+- **1 Ocak 2027 (1. bölümü biraz oynadı):** Türkçe karşılıklara bakıp durmak İtalyancaya odaklanmasını bozdu. Castelluce'de anlamı bağlamdan çıkarmayı ve kelimelerin sonradan verilmesini sevmişti. İstediği: ne yazacağını söyle, nasıl yazacağını söyleme; diyalogdan kopya çeksin; yanlışsa ipucu ver; doğru yazınca hikâye sürsün; kelimeler bölüm sonunda gelsin. → Motor ve 1. bölüm buna göre değişti, kural `OGRETIM.md`'de. **Bütün bölümlerde uygula.**
 - Başlangıç notu: önceki oyunda günler kısa geldi, "çok bir şey öğrenmiş gibi hissetmiyorum" dedi. Bu oyunda yazma çok, bölümler uzun olmalı.

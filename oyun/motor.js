@@ -5,7 +5,8 @@
      dinle   önce ses, sonra yazı      belge   okunacak şey
      yer     haritadan seçim           incele  sahnedeki nesnelere dokunma
      fark    tek soru + isteğe bağlı kart
-   sohbet.hedefler: id, amac, soru (karakterin sorusu), basit (non capisco cevabı), kalip, kelime, ipucu[3], gec (takılınca),
+   Oyuncuya NE diyeceği söylenir (amac), NASIL diyeceği söylenmez. Çeviri bölüm bitene kadar gösterilmez; anlam jestten (bolum.jest) çıkar.
+   sohbet.hedefler: id, amac, soru (karakterin sorusu), basit (non capisco cevabı), ipucu [diyalogdaki örnek, dürtme, başlangıç], ornek, gec (takılınca),
      gercek:"ad"|"sehir", oyuncuSorar, serbest (önce Claude), sabit (hazır replik hep kullanılır).
    sohbet.niyetler: eger (regex ya da işlev), hedef, aktif (yalnız sırası gelince), cevap, gercek(), bayrak. */
 {
@@ -14,8 +15,8 @@
   const el = (ad, o = {}, ...c) => { const e = document.createElement(ad); for (const k in o) k === "class" ? e.className = o[k] : k.startsWith("on") ? e.addEventListener(k.slice(2), o[k]) : k in e && k !== "list" ? e[k] = o[k] : e.setAttribute(k, o[k]); e.append(...c.flat().filter(x => x != null && x !== false)); return e; };
   const dugme = (yazi, is, cls = "") => el("button", { type: "button", class: cls, onclick: is }, yazi);
 
-  const yeni = () => ({ surum: SURUM, ad: "", gercek: {}, bolum: 1, adim: "o1", d: bosD(), bayrak: {}, guven: {}, yalan: [], plan: [], kelime: {}, konu: {}, hatalar: {}, pekisti: {}, raporlar: {}, notlar: [], cumle: [], gecmis: [], olcum: {}, ayar: { tr: false, oku: false }, biten: [], basladi: false, zaman: 0, taslak: "" });
-  function bosD() { return { tamam: [], satirlar: [], ben: null, hata: 0, ipucu: 0, i: 0, gezilen: [], bitti: false, acik: false, dinle: 0 }; }
+  const yeni = () => ({ surum: SURUM, ad: "", gercek: {}, bolum: 1, adim: "o1", d: bosD(), bayrak: {}, guven: {}, yalan: [], plan: [], kelime: {}, konu: {}, hatalar: {}, pekisti: {}, raporlar: {}, notlar: [], cumle: [], gecmis: [], olcum: {}, ayar: { oku: false }, biten: [], basladi: false, zaman: 0, taslak: "" });
+  function bosD() { return { tamam: [], satirlar: [], ben: null, hata: 0, ipucu: 0, i: 0, gezilen: [], bitti: false, acik: false, dinle: 0, kontrol: null, bekleyen: null }; }
   let S = Oyun.S = yeni(), ekran = "kapak", mesgul = null, uyari = "", yerDonus = null;
   const birlestir = k => { const y = yeni(); return { ...y, ...k, d: { ...y.d, ...k.d }, ayar: { ...y.ayar, ...k.ayar } }; };
 
@@ -74,23 +75,24 @@
   const adimlar = () => B().sahneler.flatMap(s => s.adimlar.map(a => ({ s, a })));
   const simdi = () => { const L = adimlar(); return L.find(x => x.a.id === S.adim) || L[0]; };
   const isle = t => t.replace(/\{ad\}/g, S.ad || "amico").replace(/^amico/, "Amico");
-  const dol = r => ({ ...r, it: isle(r.it), tr: r.tr.replace(/\{ad\}/g, S.ad || "arkadaşım") });
+  const dol = r => ({ ...r, it: isle(r.it), tr: r.tr.replace(/\{ad\}/g, S.ad || "arkadaşım"), jest: r.jest ?? B().jest?.[r.it] });
   const aktifHedef = a => (a.hedefler || []).find(h => !S.d.tamam.includes(h.id));
-  const cevapEkle = (kim, satirlar) => satirlar.map(dol).map(s => { const x = { kim, ...s }; gordum(x.it); S.gecmis.push({ kim, it: x.it, tr: x.tr }); if (S.gecmis.length > 160) S.gecmis.shift(); return x; });
+  const cevapEkle = (kim, satirlar) => satirlar.map(dol).map(s => { const x = { kim, ...s }; gordum(x.it); kayda(kim, x); return x; });
+  function kayda(kim, x) { S.gecmis.push({ kim, it: x.it, tr: x.tr, jest: x.jest, sh: simdi().s.id, b: S.bolum }); if (S.gecmis.length > 500) S.gecmis.shift(); }
   const kelimeler = t => t.match(/\p{L}+'|\p{L}+/gu) || [];
-  const isaretle = (t, k) => { for (const w of kelimeler(t)) { const b = SOZ.bak(w); if (!b || b[1].tr === b[0]) continue; const x = S.kelime[b[0]] ??= {}; x[k] = (x[k] || 0) + 1; } for (const id in B().konular) { const c = S.konu[id] ??= {}; if (B().konular[id].bul.test(k === "k" ? KON.sade(t).replace(/[.!]/g, "") : KON.sade(t))) { c[k] = (c[k] || 0) + 1; if (k === "k" && !(c.ornek?.length > t.length)) c.ornek = t.slice(0, 90); } } };
+  const isaretle = (t, k) => { for (const w of kelimeler(t)) { const b = SOZ.bak(w); if (!b || b[1].tr === b[0]) continue; const x = S.kelime[b[0]] ??= { b: S.bolum }; x[k] = (x[k] || 0) + 1; } for (const id in B().konular) { const c = S.konu[id] ??= {}; if (B().konular[id].bul.test(k === "k" ? KON.sade(t).replace(/[.!]/g, "") : KON.sade(t))) { c[k] = (c[k] || 0) + 1; if (k === "k" && !(c.ornek?.length > t.length)) c.ornek = t.slice(0, 90); } } };
   const gordum = t => isaretle(t, "g");
   const not = t => { if (!S.notlar.some(n => n.t === t)) S.notlar.push({ t, b: S.bolum }); };
   let bildirT; function bildir(t) { const k = $("#kelime"); k.replaceChildren(el("div", {}, t)); k.hidden = false; clearTimeout(bildirT); bildirT = setTimeout(() => k.hidden = true, 4000); }
 
   /* ── adım geçişi ── */
-  function git(id) { S.adim = id; S.d = bosD(); S.taslak = ""; uyari = ""; mesgul?.abort(); mesgul = null; basla(); kaydet(); ciz(); $("#soz").scrollTop = 0; }
+  function git(id) { S.adim = id; S.d = bosD(); S.taslak = ""; uyari = ""; mesgul?.abort(); mesgul = null; basla(); kaydet(); ciz(); }
   function ileri() {
     const { a } = simdi(); if (a.notDefter) a.notDefter.forEach(not);
     if (a.yan) { const d = yerDonus || S.d.donus; yerDonus = null; S.adim = d.adim; S.d = d.d; S.d.sonuc = a.tekrarMetin; S.d.gezilen.push(a.id); S.taslak = ""; kaydet(); return ciz(); }
     const L = adimlar(); let i = L.findIndex(x => x.a.id === a.id) + 1; while (L[i]?.a.yan) i++;
     if (L[i]) return git(L[i].a.id);
-    if (!S.biten.includes(S.bolum)) S.biten.push(S.bolum); ekran = "son"; kaydet(); ciz(); $("#soz").scrollTop = 0;
+    if (!S.biten.includes(S.bolum)) S.biten.push(S.bolum); ekran = "son"; kaydet(); ciz();
   }
   function basla() {                                         // adıma ilk giriş
     const { a } = simdi(), d = S.d; if (d.girdi) return; d.girdi = true;
@@ -100,26 +102,38 @@
       d.liste = d.liste.map(dol); d.satirlar = cevapEkle(a.kisi, d.liste.slice(0, 1)); d.i = 1;
     }
     if (a.tur === "sohbet" || a.tur === "rapor") d.satirlar = cevapEkle(a.kisi, [...(a.acilis || []), ...(aktifHedef(a)?.soru || [])]);
-    if (a.tur === "belge") a.satirlar.forEach(s => gordum(s.it));
+    if (a.tur === "belge") [{ it: a.baslik, tr: "" }, ...a.satirlar].forEach(s => { gordum(s.it); kayda("bak", s); });
     if (S.ayar.oku && d.satirlar.length && a.tur !== "dinle") konus(d.satirlar);
   }
 
   /* ── oyuncunun mesajı ── */
   function hedefBitti(a, idler) { for (const h of idler) if (!S.d.tamam.includes(h)) { S.d.tamam.push(h); S.d.hata = 0; S.d.ipucu = 0; } }
   function uygula(a, metin, c) {
-    const d = S.d; hedefBitti(a, c.hedefler);
+    const d = S.d; hedefBitti(a, c.hedefler); d.kontrol = d.bekleyen = null;
     if (c.gercek?.ad) { if (!S.ad) S.ad = c.gercek.ad; } if (c.gercek?.sehir) S.gercek.sehir = c.gercek.sehir; if (c.gercek?.canta) S.gercek.canta = c.gercek.canta;
     if (c.guven) S.guven[a.kisi] = Math.max(-5, Math.min(10, (S.guven[a.kisi] || 0) + c.guven));
     if (c.bayrak) Object.assign(S.bayrak, c.bayrak);
-    for (const x of c.duz) S.hatalar[x.tur] = (S.hatalar[x.tur] || 0) + 1;
-    d.ben = { s: metin, temiz: c.temiz, duz: c.duz }; isaretle(c.temiz, "k"); S.gecmis.push({ kim: "ben", it: c.temiz });
+    d.ben = { s: metin, temiz: c.temiz, duz: c.duz }; isaretle(c.temiz, "k"); if (metin) kayda("ben", { it: c.temiz });
     if (c.hedefler.length) S.cumle.push({ b: S.bolum, s: metin, t: c.temiz }); if (S.cumle.length > 400) S.cumle.shift();
     let cevap = c.cevap.slice(); const h = aktifHedef(a);
     if (a.tur === "rapor") { S.raporlar[S.bolum] = { s: metin, temiz: c.temiz, zaman: Date.now() }; cevap = a.cevap; d.bitti = true; }
     else if (!h) { d.bitti = true; cevap.push(...(a.kapanis || [])); }
     else if (h.soru && (c.hedefler.length || !cevap.some(x => /\?/.test(x.it)))) cevap.push(...h.soru);
-    d.satirlar = cevapEkle(a.kisi, cevap); S.taslak = ""; uyari = ""; kaydet(); ciz(); $("#soz").scrollTop = 0;
+    d.satirlar = cevapEkle(a.kisi, cevap); S.taslak = ""; uyari = ""; kaydet(); ciz();
     if (S.ayar.oku) konus(d.satirlar);
+  }
+  /* Yanlışta hikâye durur, doğrusu söylenmez: nereye bakacağı gösterilir. Her denemede ipucu biraz açılır. */
+  const TUR = { artikel: "İsmin önündeki küçük kelime uymuyor.", ci: "Bir şey mi var, birden fazla şey mi? Ona göre değişir.", avere: "Fiil uymuyor: “sono” mu, “ho” mu?", essere: "Fazla ya da eksik küçük bir kelime var.", fiil: "Fiil kişiye uymuyor.", uyum: "Son harfe bak: kimden ya da neden söz ediyorsun?",
+    edat: "Aradaki küçük kelimeye bak.", olumsuz: "Fiilden önce hangi küçük kelime geliyordu?", lei: "Teresa seninle nasıl konuşuyorsa sen de öyle konuş.", cogul: "Birden fazla olunca son harf değişir.", yazim: "Harflere bir daha bak.", kelime: "İtalyancasını şimdi duydun. Cümleni onunla bir daha kur.", diger: "Bu parçaya bir daha bak." };
+  function ipucuYap(x, n) {
+    const ara = KON.sade(x.dogru), g = S.gecmis.find(g => g.kim !== "ben" && (" " + KON.sade(g.it)).includes(" " + ara)), ilk = x.ipucu || TUR[x.tur] || TUR.diger;
+    return x.tur === "kelime" && x.turkce ? TUR.kelime : n < 2 ? ilk : n < 3 ? (g ? `Diyalogda şöyle geçmişti: “${g.it}”` : ilk) : x.neden || ilk;
+  }
+  function tut(a, metin, c, satirlar) {
+    const d = S.d, h = aktifHedef(a); d.hata++; d.ben = null; for (const x of c.duz) S.hatalar[x.tur] = (S.hatalar[x.tur] || 0) + 1;
+    d.bekleyen = c.hedefler.length ? { metin, c } : null; d.kontrol = c.duz.map(x => ({ y: x.yanlis, i: ipucuYap(x, d.hata) })); if (!c.hedefler.length) d.ipucu = Math.min(3, d.ipucu + 1);
+    const tk = c.duz.filter(x => x.turkce); if (tk.length) satirlar = [...tk.map(x => ({ it: x.turkce[0].toUpperCase() + x.turkce.slice(1) + "?", tr: x.neden, jest: "Ne demek istediğini anlıyor." })), ...(h.soru || [])];
+    if (satirlar) d.satirlar = cevapEkle(a.kisi, satirlar); S.taslak = metin; uyari = ""; kaydet(); ciz(); const k = $("#yazi"); k?.focus({ preventScroll: true });
   }
   const DURUM = { yok: "Bu sayfada Claude'a ulaşılamıyor. Oyun hazır cevaplarla sürüyor; düzeltmeler azalır, kaydın duruyor.", rate_limited: "Claude kullanım sınırın doldu. Oyun hazır cevaplarla sürüyor, kaydın duruyor.", not_granted: "Claude izni verilmedi. Oyun hazır cevaplarla sürüyor; düzeltmeler azalır, kaydın duruyor.", session_expired: "Claude oturumun kapanmış. Oyun hazır cevaplarla sürüyor, kaydın duruyor." };
   let durumGosterildi = "";
@@ -132,33 +146,35 @@
       const g = KON.genel(metin);
       if (g) {
         const y = { hedefler: [], temiz: metin, duz: [], cevap: [] };
-        if (g.tur === "anlamadi") { S.d.acikTr = true; y.cevap = h.basit; } else if (g.tur === "sozluk") y.cevap = [{ it: g.it, tr: `“${g.tr}” böyle denir.` }];
-        else if (g.tur === "anlam") { const it = metin; y.cevap = [{ it: `“${g.it}”?`, tr: `${g.it} = ${g.tr}` }]; S.d.acikTr = true; }
+        if (g.tur === "anlamadi") { y.cevap = h.basit; S.d.ipucu = Math.min(3, S.d.ipucu + 1); } else if (g.tur === "sozluk") y.cevap = [{ it: g.it, tr: `“${g.tr}” böyle denir.` }];
+        else if (g.tur === "anlam") { kelimeAc(g.it); return; }
         else { y.guven = -1; y.cevap = [{ it: a.lei ? "Prego? Piano con le parole!" : "Ehi! Piano con le parole!", tr: a.lei ? "Efendim? Sözlerinize dikkat!" : "Hey! Sözlerine dikkat!", yuz: "endise" }]; }
         return uygula(a, metin, y);
       }
     }
     const y = rapor ? { ...KON.duzelt(metin), bulundu: true, hedefler: ["rapor"], cevap: [], emin: false, gercek: {} } : KON.yerel(a, S.d, metin);
+    const anlamadi = rapor ? null : [{ it: a.lei ? "Scusi, non capisco." : "Scusa, non capisco.", tr: a.lei ? "Affedersiniz, anlamadım." : "Pardon, anlamadım.", yuz: "endise", jest: "Kaşlarını çatıp başını yana eğiyor." }, ...h.basit];
     const yerelle = () => {
+      if (y.duz.length) return tut(a, metin, y, y.bulundu || rapor ? null : anlamadi);
       if (y.bulundu) { const n = a.niyetler?.find(n => n.bayrak && y.hedefler.includes(n.hedef) && (n.eger.test?.(KON.duz(y.temiz)))); return uygula(a, metin, { ...y, bayrak: n?.bayrak }); }
-      S.d.hata++; S.d.satirlar = cevapEkle(a.kisi, [{ it: a.lei ? "Scusi, non capisco." : "Scusa, non capisco.", tr: a.lei ? "Affedersiniz, anlamadım." : "Pardon, anlamadım.", yuz: "endise" }, ...h.basit]);
-      S.d.ben = { s: metin, temiz: metin, duz: [] }; S.d.ipucu = Math.max(S.d.ipucu, Math.min(S.d.hata, 3)); kaydet(); ciz(); $("#yazi")?.focus();
+      tut(a, metin, y, anlamadi);
     };
-    const sayi = o.claude, claudeGerek = !hazir && (rapor || !y.bulundu || (!y.emin && sayi < (h?.serbest ? 12 : 8)));
+    const sayi = o.claude, claudeGerek = !hazir && (rapor || !y.bulundu || (!y.emin && !y.duz.length && sayi < 12));
     if (!claudeGerek) return yerelle();
     const ctl = mesgul = new AbortController(); uyari = ""; ciz(true);
     try {
-      const zor = Object.keys(S.hatalar).filter(t => S.hatalar[t] >= 3), son = S.gecmis.slice(-6).map(g => ({ kim: g.kim === "ben" ? "oyuncu" : KISI[g.kim].ad, soz: g.it }));
+      const zor = Object.keys(S.hatalar).filter(t => S.hatalar[t] >= 3), son = S.gecmis.filter(g => g.kim !== "bak").slice(-6).map(g => ({ kim: g.kim === "ben" ? "oyuncu" : KISI[g.kim].ad, soz: g.it }));
       const c = await KON.claudeSor({ adim: a, durum: S.d, metin, son, bolum: B(), sinyal: ctl.signal, hatalar: zor });
       if (mesgul !== ctl) return; mesgul = null; o.claude++;
       const hedefler = rapor ? ["rapor"] : [...new Set([...c.hedefler, ...(c.anlasildi && y.bulundu ? y.hedefler : [])])]
         .filter(id => a.hedefler.find(x => x.id === id).gercek !== "ad" || c.gercek.ad || y.gercek.ad || S.ad);   // adı duymadan geçme
       const sabit = a.hedefler.filter(x => hedefler.includes(x.id) && (x.sabit || x.oyuncuSorar && !x.serbest));
-      let cevap = [{ it: c.replik, tr: c.ceviri || "(çeviri yok)", yuz: "gulen" }];
+      let cevap = [{ it: c.replik, tr: c.ceviri, jest: c.jest, yuz: "gulen" }];
       if (sabit.length) cevap = y.bulundu && sabit.every(x => y.hedefler.includes(x.id)) ? y.cevap : sabit.flatMap(x => x.gec);
       const n = a.niyetler?.find(n => n.bayrak && hedefler.includes(n.hedef) && n.eger.test?.(KON.duz(c.temiz)));
       const g = { ...y.gercek, ...c.gercek }; if (!a.hedefler.some(x => x.gercek === "ad")) delete g.ad;
-      uygula(a, metin, { ...c, hedefler, cevap, gercek: g, bayrak: n?.bayrak });
+      const sonuc = { ...c, hedefler, cevap, gercek: g, bayrak: n?.bayrak };
+      if (c.duz.length) tut(a, metin, sonuc, hedefler.length ? null : cevap); else if (!hedefler.length && !c.anlasildi) tut(a, metin, sonuc, cevap); else uygula(a, metin, sonuc);
     } catch (e) {
       if (mesgul !== ctl) return; mesgul = null; const k = e?.code;
       if (k === "cancelled") return ciz();
@@ -166,7 +182,11 @@
       uyari = "Cevap gelirken bir sorun oldu. Yazdığın duruyor."; ciz();
     }
   }
-  function gecis() { const a = simdi().a, h = aktifHedef(a); uygula(a, "…", { hedefler: [h.id], cevap: h.gec, temiz: "", duz: [] }); S.d.ben = null; S.gecmis = S.gecmis.filter(g => g.kim !== "ben" || g.it); kaydet(); ciz(); }
+  function gecis() {                                         // takılan oyuncu her zaman geçebilir; doğrusu o zaman gösterilir
+    const a = simdi().a, h = aktifHedef(a), b = S.d.bekleyen; if (b) return uygula(a, b.metin, b.c);
+    if (a.tur === "rapor") return uygula(a, S.taslak || "…", { hedefler: [h.id], cevap: [], temiz: S.taslak || "…", duz: [] });
+    uygula(a, "", { hedefler: [h.id], cevap: h.gec, temiz: "", duz: [] }); S.d.ben = { ornek: isle(h.ornek.replace("Kaan", "{ad}")) }; kaydet(); ciz();
+  }
   function taslak() { S.taslak = $("#yazi")?.value || ""; yerelYaz(); }
 
   /* ── çizim ── */
@@ -174,39 +194,43 @@
     const p = el("p", { class: cls, lang: "it" });
     for (const x of t.split(/(\p{L}+'|\p{L}+)/u)) { if (!x) continue; if (/\p{L}/u.test(x)) p.append(el("span", { class: "k", onclick: e => kelimeAc(x, e.currentTarget) }, x)); else p.append(x); } return p;
   }
+  const acikAnlam = w => S.biten.includes(S.kelime[w]?.b || 1);      // anlamlar bölüm bitince açılır
   function kelimeAc(w, dugum) {
     document.querySelectorAll(".k.sec").forEach(e => e.classList.remove("sec")); dugum?.classList.add("sec"); clearTimeout(bildirT);
-    const b = SOZ.bak(w), n = b?.[1].isim, k = $("#kelime"), ad = n ? SOZ.artikelli(n, KON.sade(w) === KON.sade(n.c) && n.c !== n.t || n.t === "occhiale") : w;
-    const alt = !b ? (w === S.ad || /^\p{Lu}/u.test(w) ? "özel isim" : "Bu kelime sözlükte yok. Karaktere sorabilirsin: Cosa significa …?") : b[1].tr + (n ? ` · ${n.g === "mf" ? "eril ya da dişi" : n.g === "f" ? "dişi" : "eril"}` : "");
-    k.replaceChildren(el("div", {}, el("b", { lang: "it" }, ad), alt), ...(sesVar() ? [dugme("Dinle", () => konus([{ it: ad, kim: "teresa" }], true))] : []), dugme("Kapat", kapatKelime)); k.hidden = false;
+    const b = SOZ.bak(w), ara = new RegExp("(?<!\\p{L})" + KON.sade(w).replace(/'$/, "'") + "(?!\\p{L})"), yer = [...new Set(S.gecmis.filter(g => g.kim !== "ben" && ara.test(KON.sade(g.it))).map(g => g.it))].slice(-4);
+    $("#kelime").replaceChildren(el("div", {}, el("b", { lang: "it" }, w), b && acikAnlam(b[0]) ? b[1].tr : yer.length > 1 ? "Duyduğun yerler:" : "Bunu ilk kez duyuyorsun. Anlamı için sahneye ve harekete bak.", yer.length > 1 && yer.map(t => el("span", { class: "yer", lang: "it" }, t))), ...(sesVar() ? [dugme("Dinle", () => konus([{ it: w.replace(/'$/, ""), kim: "teresa" }], true))] : []), dugme("Kapat", kapatKelime)); $("#kelime").hidden = false;
   }
   function kapatKelime() { $("#kelime").hidden = true; document.querySelectorAll(".k.sec").forEach(e => e.classList.remove("sec")); }
   const zengin = t => t.split(/(\*\*.+?\*\*)/).filter(Boolean).map(x => x.startsWith("**") ? el("b", {}, x.slice(2, -2)) : x);
-  const trAcik = () => S.ayar.tr || S.d.acikTr;
-  function satirlariYaz(kutu, a, L) {
-    kutu.append(el("div", { class: "ad" }, KISI[a.kisi].ad));
-    for (const s of L) kutu.append(el("div", { class: "satir" }, italyanca(s.it), trAcik() && el("p", { class: "tr" }, s.tr)));
-    kutu.append(el("div", { class: "arac" }, sesVar() && dugme("Dinle", () => konus(L)), sesVar() && dugme("Yavaş", () => konus(L, true)), !S.ayar.tr && dugme(S.d.acikTr ? "Türkçesini gizle" : "Türkçesi", () => { S.d.acikTr = !S.d.acikTr; ciz(); })));
+  const jest = x => x.jest && el("p", { class: "jest" }, x.jest);
+  const kimAd = k => k === "ben" ? "Sen" : k === "bak" ? "Gördüğün" : KISI[k].ad;
+  function satirlariYaz(kutu, a, L, gecmisle = true) {
+    if (gecmisle) { const E = S.gecmis.filter(g => g.sh === simdi().s.id && g.b === S.bolum), eski = E.slice(0, Math.max(0, E.length - S.d.satirlar.length));   // kopya çekmek için sahnenin önceki sözleri
+      if (eski.length) kutu.append(el("div", { class: "eski" }, eski.map(g => el("div", {}, el("i", {}, kimAd(g.kim) + ": "), italyanca(g.it, "eskiit"))))); }
+    kutu.append(el("div", { class: "ad", id: "simdi" }, KISI[a.kisi].ad));
+    for (const s of L) kutu.append(el("div", { class: "satir" }, jest(s), italyanca(s.it)));
+    if (sesVar()) kutu.append(el("div", { class: "arac" }, dugme("Dinle", () => konus(L)), dugme("Yavaş", () => konus(L, true))));
   }
   function benYaz(kutu) {
-    const b = S.d.ben; if (!b || !b.s || b.s === "…") return; const degisti = KON.duz(b.temiz) !== KON.duz(b.s) || b.temiz.replace(/[.!?]$/, "").toLowerCase() !== b.s.replace(/[.!?]$/, "").replace(/’/g, "'").toLowerCase();
+    const b = S.d.ben; if (b?.ornek) return kutu.append(el("div", { class: "ben" }, el("p", {}, el("i", {}, "Şöyle diyebilirdin:")), el("p", { class: "temiz", lang: "it" }, b.ornek))); if (!b || !b.s || b.s === "…") return; const degisti = KON.duz(b.temiz) !== KON.duz(b.s) || b.temiz.replace(/[.!?]$/, "").toLowerCase() !== b.s.replace(/[.!?]$/, "").replace(/’/g, "'").toLowerCase();
     kutu.append(el("div", { class: "ben" }, el("p", {}, el("i", {}, "Sen: "), b.s), degisti && b.temiz && el("p", { class: "temiz", lang: "it" }, b.temiz),
       b.duz.map(d => el("p", { class: "duz" }, el("s", {}, d.yanlis), " → ", el("b", {}, d.dogru), ". ", d.neden)),
       degisti && sesVar() && el("div", { class: "arac", style: "margin-top:6px" }, dugme("Doğrusunu dinle", () => konus([{ it: b.temiz, kim: "teresa" }])))));
   }
   function yazmaKutusu(alt, a) {
-    const h = aktifHedef(a), n = a.hedefler.length, d = S.d;
+    const h = aktifHedef(a), n = a.hedefler.length, d = S.d, rap = a.tur === "rapor";
     alt.append(el("p", { class: "amac" }, h.amac, n > 1 && el("small", {}, `${d.tamam.length + 1} / ${n}`)));
-    alt.append(el("p", { class: "destek" }, el("b", { lang: "it" }, h.kalip), ...h.kelime.flatMap(([i, t]) => [" · ", el("span", { lang: "it" }, i), " = " + t])));
-    if (d.ipucu) { const [k, bas, orn] = h.ipucu; alt.append(el("div", { class: "ipucu" }, el("p", {}, k.map(([i, t]) => `${i}: ${t}`).join(" · ")), d.ipucu > 1 && el("p", {}, "Başlangıç: ", el("b", { lang: "it" }, bas)), d.ipucu > 2 && el("p", {}, "Örnek: ", el("b", { lang: "it" }, orn), " Sen kendininkini yaz."))); }
+    if (d.kontrol?.length || d.ipucu) { const [diyalog, durt, bas] = h.ipucu || [], ip = !d.kontrol?.length || !d.bekleyen;
+      alt.append(el("div", { class: "ipucu", role: "status" }, (d.kontrol || []).map(k => el("p", {}, el("u", { lang: "it" }, k.y), "  ", k.i)),
+        ip && d.ipucu > 0 && el("p", {}, "Diyalogdan hatırla: ", el("b", { lang: "it" }, diyalog)), ip && d.ipucu > 1 && el("p", {}, durt), ip && d.ipucu > 2 && el("p", {}, "Şöyle başla: ", el("b", { lang: "it" }, bas)))); }
     if (uyari) alt.append(el("div", { class: "uyari" }, el("p", {}, uyari), el("div", { class: "satirlik" }, dugme("Tekrar dene", () => gonder()), dugme("Hazır cevapla devam et", () => gonder(true)))));
     const kutu = el("textarea", { id: "yazi", rows: a.tur === "rapor" ? 3 : 1, lang: "it", placeholder: "İtalyanca yaz…", value: S.taslak, autocapitalize: "sentences", autocomplete: "off", spellcheck: false, "aria-label": h.amac, disabled: !!mesgul,
       oninput: e => { boy(e.target); taslak(); }, onkeydown: e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && a.tur !== "rapor") { e.preventDefault(); gonder(); } },
       onfocus: () => document.body.classList.add("yaziyor"), onblur: () => setTimeout(() => { if (document.activeElement?.id !== "yazi") document.body.classList.remove("yaziyor"); }, 150) });
     alt.append(el("div", { class: "kutu" }, kutu, mesgul ? dugme("İptal", () => { mesgul?.abort(); mesgul = null; ciz(); }) : dugme("Söyle", () => gonder(), "ana")));
     alt.append(mesgul ? el("p", { class: "destek", style: "margin:8px 0 0" }, `${KISI[a.kisi].ad} seni dinliyor…`) : el("div", { class: "satirlik" },
-      d.ipucu < 3 && dugme("İpucu", () => { S.d.ipucu++; kaydet(); ciz(); $("#yazi")?.focus(); }, "kucuk"), mik && el("button", { type: "button", id: "mik", class: "kucuk" + (mikAcik ? " dinliyor" : ""), onclick: mikBas }, "Mikrofon"),
-      dugme("Non capisco", () => { const y = kutu.value; kutu.value = "Non capisco"; gonder().then?.(() => {}); S.taslak = y; const k = $("#yazi"); if (k) { k.value = y; boy(k); } }, "kucuk"), d.hata >= 3 && dugme("Böyle geç", gecis, "kucuk")));
+      mik && el("button", { type: "button", id: "mik", class: "kucuk" + (mikAcik ? " dinliyor" : ""), onclick: mikBas }, "Mikrofon"),
+      !rap && dugme("Non capisco", () => { const y = kutu.value; kutu.value = "Non capisco"; gonder().then?.(() => {}); S.taslak = y; const k = $("#yazi"); if (k) { k.value = y; boy(k); } }, "kucuk"), (d.hata >= 2 || d.ipucu >= 3 || rap && d.hata > 0) && dugme("Böyle geç", gecis, "kucuk")));
     boy(kutu);
   }
   const boy = t => { t.style.height = "auto"; if (t.scrollHeight) t.style.height = Math.min(150, t.scrollHeight) + "px"; };
@@ -221,6 +245,7 @@
     soz.replaceChildren(); alt.replaceChildren(); kapatKelime(); if (!odak) document.body.classList.remove("yaziyor");
     if (ekran === "kapak") return kapak(soz, alt);
     if (ekran === "son") return sonuc(soz, alt);
+    queueMicrotask(() => { const m = $("#simdi"); soz.scrollTop = m ? m.offsetTop - 10 : 0; });
     const { s, a } = simdi(), d = S.d; $("#yer").textContent = `${B().gun} · ${s.ad}`;
     let yer = a.yer || s.yer; if (a.kisi === "pina") yer = "pencerede";
     const son = d.satirlar.filter(x => x.yuz).pop(); resimCiz(yer, ["yer", "anlat", "belge", "incele", "fark"].includes(a.tur) ? "" : a.kisi, son?.yuz || "notr");
@@ -228,7 +253,7 @@
     if (dbKayit) soz.append(el("div", { class: "uyari" }, el("p", {}, "Başka bir cihazda daha yeni bir kaydın var."), el("div", { class: "satirlik" }, dugme("O kaydı aç", () => { S = Oyun.S = birlestir(dbKayit); dbKayit = null; yerelYaz(); ciz(); }), dugme("Buradan devam et", () => { dbKayit = null; dbYaz(); ciz(); }))));
 
     if (a.tur === "anlat") { soz.append(el("div", { class: "anlat" }, a.metin.map(m => el("p", {}, m)))); devam(alt); }
-    else if (a.tur === "replik") { satirlariYaz(soz, a, d.satirlar); devam(alt, "Devam", () => { if (d.i < d.liste.length) { d.satirlar.push(...cevapEkle(a.kisi, [d.liste[d.i++]])); kaydet(); ciz(); soz.scrollTop = soz.scrollHeight; if (S.ayar.oku) konus(d.satirlar.slice(-1)); } else ileri(); }); }
+    else if (a.tur === "replik") { satirlariYaz(soz, a, d.satirlar); devam(alt, "Devam", () => { if (d.i < d.liste.length) { d.satirlar.push(...cevapEkle(a.kisi, [d.liste[d.i++]])); kaydet(); ciz(); queueMicrotask(() => soz.scrollTop = soz.scrollHeight); if (S.ayar.oku) konus(d.satirlar.slice(-1)); } else ileri(); }); }
     else if (a.tur === "sohbet" || a.tur === "rapor") {
       satirlariYaz(soz, a, d.satirlar); benYaz(soz);
       if (d.bitti) devam(alt); else { yazmaKutusu(alt, a); if (odak || matchMedia("(hover:hover) and (min-width:900px)").matches) { const k = $("#yazi"); k?.focus({ preventScroll: true }); if (odak) try { k.setSelectionRange(sec, sec); } catch {} } }
@@ -236,13 +261,12 @@
     else if (a.tur === "dinle") {
       soz.append(el("p", { class: "giris" }, a.giris));
       const L = a.satirlar.map(x => ({ ...dol(x), kim: a.kisi }));
-      if (d.acik || !sesVar()) { if (!d.yazildi) { d.yazildi = true; cevapEkle(a.kisi, a.satirlar); kaydet(); } if (!d.acik) soz.append(el("p", { class: "giris" }, "Bu cihazda İtalyanca ses bulunamadı. Konuşmanın yazısı burada.")); satirlariYaz(soz, a, L); devam(alt); }
+      if (d.acik || !sesVar()) { if (!d.yazildi) { d.yazildi = true; cevapEkle(a.kisi, a.satirlar); kaydet(); } if (!d.acik) soz.append(el("p", { class: "giris" }, "Bu cihazda İtalyanca ses bulunamadı. Konuşmanın yazısı burada.")); satirlariYaz(soz, a, L, false); devam(alt); }
       else { const cal = y => async () => { if (await konus(L, y)) { S.d.dinle++; kaydet(); ciz(); } };
         alt.append(el("div", { class: "satirlik", style: "margin:0" }, dugme(d.dinle ? "Tekrar dinle" : "Dinle", cal(false), d.dinle < 2 ? "ana" : ""), dugme("Yavaş dinle", cal(true)), dugme("Yazıyı aç", () => { S.d.acik = true; kaydet(); ciz(); }, d.dinle > 1 ? "ana" : ""))); }
     }
     else if (a.tur === "belge") {
-      soz.append(el("p", { class: "giris" }, a.giris), el("div", { class: "belge" }, el("h3", { lang: "it" }, a.baslik), a.satirlar.map(x => el("div", { class: "satir" }, italyanca(x.it), trAcik() && el("p", { class: "tr" }, x.tr)))),
-        el("div", { class: "arac" }, !S.ayar.tr && dugme(d.acikTr ? "Türkçesini gizle" : "Türkçesi", () => { d.acikTr = !d.acikTr; ciz(); }))); devam(alt);
+      soz.append(el("p", { class: "giris" }, a.giris), el("div", { class: "belge" }, el("h3", { lang: "it" }, a.baslik), a.satirlar.map(x => el("div", { class: "satir" }, italyanca(x.it))))); devam(alt);
     }
     else if (a.tur === "yer") {
       soz.append(el("p", { class: "giris" }, a.giris)); if (d.sonuc) soz.append(el("div", { class: "anlat" }, el("p", {}, d.sonuc)));
@@ -253,9 +277,9 @@
     }
     else if (a.tur === "incele") {
       soz.append(el("p", { class: "giris" }, a.giris)); const n = a.nesneler[d.sonuc];
-      if (n) { soz.append(el("div", { class: "satir" }, italyanca(n.it), trAcik() && el("p", { class: "tr" }, n.tr)), el("div", { class: "arac" }, sesVar() && dugme("Dinle", () => konus([{ ...n, kim: "teresa" }])), !S.ayar.tr && dugme(d.acikTr ? "Türkçesini gizle" : "Türkçesi", () => { d.acikTr = !d.acikTr; ciz(); }))); }
+      if (n) { soz.append(el("div", { class: "satir" }, italyanca(n.it))); if (sesVar()) soz.append(el("div", { class: "arac" }, dugme("Dinle", () => konus([{ ...n, kim: "teresa" }])))); }
       soz.append(el("p", { class: "tr" }, `Baktığın eşya: ${d.gezilen.length} / ${Object.keys(a.nesneler).length}. İstediğin zaman devam edebilirsin.`));
-      resimBagla("nesne", id => { d.sonuc = id; if (!d.gezilen.includes(id)) { d.gezilen.push(id); gordum(a.nesneler[id].it); } kaydet(); ciz(); }); devam(alt);
+      resimBagla("nesne", id => { d.sonuc = id; if (!d.gezilen.includes(id)) { d.gezilen.push(id); gordum(a.nesneler[id].it); kayda("bak", a.nesneler[id]); } kaydet(); ciz(); }); $("#resim").querySelectorAll("[data-nesne]").forEach(g => g.classList.toggle("secili", g.dataset.nesne === d.sonuc)); devam(alt);
     }
     else if (a.tur === "fark") {
       soz.append(el("div", { class: "anlat" }, el("p", {}, a.soru)));
@@ -267,8 +291,8 @@
 
   function kapak(soz, alt) {
     resimCiz("afis"); $("#yer").textContent = "";
-    soz.append(el("div", { class: "kapak" }, el("h1", { lang: "it" }, "Il colpo"), el("p", {}, "Yazarak oynanan, İtalyanca öğreten bir soygun hikâyesi. Hazır cevap yok: ne diyeceğini sen yazarsın. Hata yapabilirsin, bilmediğin kelimeyi Türkçe yazabilirsin."),
-      el("p", {}, "Bir kelimeye dokununca anlamı açılır. Takılırsan “Non capisco” yaz ya da ipucu al."),
+    soz.append(el("div", { class: "kapak" }, el("h1", { lang: "it" }, "Il colpo"), el("p", {}, "Yazarak oynanan, İtalyanca öğreten bir soygun hikâyesi. Hazır cevap yok: ne diyeceğini sen yazarsın. Oyun sana ne diyeceğini söyler, nasıl diyeceğini karakterlerin sözlerinden sen çıkarırsın."),
+      el("p", {}, "Türkçe çeviri yok: hareketlere ve duruma bak. Yanlış yazarsan ipucu gelir, doğrusunu yazınca hikâye sürer. Kelimelerin anlamını bölüm bitince alırsın. Önceki sözleri görmek için konuşmayı yukarı kaydır."),
       el("p", { class: "ince" }, "Serbest cevaplarını Claude okur ve düzeltir. İlk seferinde izin ister; kullanım kendi Claude hesabından düşer. İzin vermezsen oyun hazır cevaplarla sürer.")));
     const gir = () => { if (!S.basladi) S.basladi = true; ekran = S.biten.includes(S.bolum) && S.sonda ? "son" : "oyun"; KON.hazirla(); basla(); kaydet(); ciz(); };
     if (S.basladi) alt.append(el("div", { class: "satirlik", style: "margin:0" }, dugme("Devam et", gir, "ana"), dugme("Baştan başla", () => sor("Kaydın ve defterin silinip oyun baştan başlayacak.", "Sil ve başla", () => { const ay = S.ayar; S = Oyun.S = yeni(); S.ayar = ay; gir(); })))); else devam(alt, "1. bölüme başla", gir);
@@ -277,7 +301,8 @@
     S.sonda = true; resimCiz("afis"); $("#yer").textContent = `${S.bolum}. bölüm bitti`; const C = S.cumle.filter(c => c.b === S.bolum), o = S.olcum[S.bolum] || {}, k = Object.values(S.kelime), kull = new Set();
     soz.append(el("div", { class: "son" }, el("h2", {}, "Artık şunu yapabiliyorsun"), el("ul", {}, B().yapabilirsin.map(y => { const u = C.filter(c => !kull.has(c.t) && y.bul.test(KON.sade(c.t))).sort((a, b) => b.t.length - a.t.length)[0]; if (u) kull.add(u.t); return el("li", {}, y.ne, u && el("q", { lang: "it" }, u.t)); })),
       S.raporlar[S.bolum] && el("p", {}, "Teresa'nın defterindeki sayfan:", el("q", { lang: "it" }, S.raporlar[S.bolum].temiz)),
-      el("p", { class: "tr", style: "margin-top:12px" }, `Bu bölümde ${C.length} cümle kurdun, ${k.filter(x => x.k).length} farklı kelime kullandın. Süre: yaklaşık ${Math.max(1, Math.round((o.sure || 0) / 60000))} dakika. Claude'a sorulan: ${o.claude || 0}.`)));
+      el("p", { class: "tr", style: "margin-top:12px" }, `Bu bölümde ${C.length} cümle kurdun, ${k.filter(x => x.k).length} farklı kelime kullandın. Süre: yaklaşık ${Math.max(1, Math.round((o.sure || 0) / 60000))} dakika. Claude'a sorulan: ${o.claude || 0}.`), el("h2", { style: "margin-top:22px" }, "Bu bölümün kelimeleri"), el("p", { class: "tr" }, "Tahminlerin tuttu mu? Sarı olanları kendi cümlende kullandın."), kelimeListesi(S.bolum)));
+    queueMicrotask(() => soz.scrollTop = 0);
     const v = BOL[S.bolum + 1];
     if (v) devam(alt, `${v.no}. bölüme geç`, () => { S.bolum++; S.sonda = false; ekran = "oyun"; git(v.sahneler[0].adimlar[0].id); }); else alt.append(el("p", { class: "amac" }, "2. bölüm henüz yazılmadı. Kaydın duruyor."));
     alt.append(el("div", { class: "satirlik" }, dugme("Deftere bak", () => defter()), dugme("Kapağa dön", () => { ekran = "kapak"; ciz(); })));
@@ -291,20 +316,23 @@
   function defter(sekme = "kelimeler") {
     const S1 = { kelimeler: "Kelimeler", konular: "Konular", notlar: "Notlar", gecmis: "Konuşmalar" }; if (S.plan.length) S1.plan = "Plan panosu"; if (S.yalan.length) S1.yalan = "Yalan defteri";
     const ic = [], tr = t => el("small", {}, t);
-    if (sekme === "kelimeler") { const g = {}; for (const w in S.kelime) { const b = SOZ.bak(w); if (!b) continue; const n = b[1].isim, a = n ? SOZ.artikelli(n, n.t === "occhiale") : w; const x = g[a] ??= { a, tr: n ? n.tr : b[1].tr, k: 0, i: !!n }; x.k += S.kelime[w].k || 0; }
-      const L = Object.values(g).sort((x, y) => !!y.k - !!x.k || y.i - x.i || x.a.localeCompare(y.a, "it")); const yaz = (f, b) => { const M = L.filter(f); if (M.length) ic.push(el("h3", {}, `${b} (${M.length})`), el("div", { class: "kelimeler" + (f({ k: 1 }) ? " kul" : "") }, M.map(x => el("div", { class: x.k ? "kul" : "" }, el("b", { lang: "it" }, x.a), tr(x.tr))))); };
-      yaz(x => x.k, "Kullandım"); yaz(x => !x.k, "Gördüm"); if (!L.length) ic.push(el("p", {}, "Karşılaştığın kelimeler burada birikecek.")); }
+    if (sekme === "kelimeler") { if (!S.biten.includes(S.bolum)) ic.push(el("p", { class: "tr" }, "Anlamlar bölüm bitince açılır.")); ic.push(kelimeListesi()); }
     if (sekme === "konular") { for (const b in BOL) for (const id in BOL[b].konular) { const k = BOL[b].konular[id], c = S.konu[id] || {}, f = BOL[b].sahneler.flatMap(s => s.adimlar).filter(a => a.konu === id && adimGecti(a.id)); if (!c.g && !c.k) continue;
       ic.push(el("div", { class: "liste" }, el("b", {}, k.ad), tr(c.k ? `Kullandım: ${c.ornek}` : `Gördüm: ${k.ornek}`), f.map(a => el("details", {}, el("summary", { style: "min-height:44px;padding:10px 0;cursor:pointer" }, a.baslik), kart(a))))); } if (!ic.length) ic.push(el("p", {}, "Öğrendiğin konular burada görünecek.")); }
     if (sekme === "notlar") { const son = S.notlar.slice().reverse(); ic.push(...son.map(n => el("div", { class: "liste" }, n.t, tr(`${n.b}. bölüm`)))); for (const b in S.raporlar) ic.push(el("div", { class: "liste" }, el("span", { lang: "it" }, S.raporlar[b].temiz), tr(`Teresa'nın defteri, ${b}. bölüm`))); if (!ic.length) ic.push(el("p", {}, "Hikâyede öğrendiklerin buraya yazılacak.")); }
-    if (sekme === "gecmis") { ic.push(...S.gecmis.slice(-60).map(g => el("div", { class: "liste" }, el("b", {}, (g.kim === "ben" ? "Sen" : KISI[g.kim].ad) + ": "), el("span", { lang: "it" }, g.it), g.tr && tr(g.tr)))); if (!ic.length) ic.push(el("p", {}, "Henüz konuşma yok.")); }
+    if (sekme === "gecmis") { ic.push(...S.gecmis.slice(-150).map(g => el("div", { class: "liste" }, el("b", {}, kimAd(g.kim) + ": "), el("span", { lang: "it" }, g.it), g.tr && S.biten.includes(g.b || 1) && tr(g.tr)))); if (!ic.length) ic.push(el("p", {}, "Henüz konuşma yok.")); }
     if (sekme === "plan") ic.push(...S.plan.map(x => el("div", { class: "liste", lang: "it" }, x.t || x))); if (sekme === "yalan") ic.push(...S.yalan.map(x => el("div", { class: "liste", lang: "it" }, x.t || x)));
     pano("Defter", el("div", { class: "sekme" }, Object.keys(S1).map(k => el("button", { type: "button", class: "kucuk", "aria-pressed": k === sekme, onclick: () => defter(k) }, S1[k]))), ic);
+  }
+  function kelimeListesi(bolum) {
+    const g = {}; for (const w in S.kelime) { const b = SOZ.bak(w), kb = S.kelime[w].b || 1; if (!b || bolum && kb !== bolum) continue; const n = b[1].isim, a = n ? SOZ.artikelli(n, n.t === "occhiale") : w, x = g[a] ??= { a, tr: S.biten.includes(kb) ? (n ? n.tr : b[1].tr) : "", k: 0, i: !!n }; x.k += S.kelime[w].k || 0; }
+    const L = Object.values(g).sort((x, y) => !!y.k - !!x.k || y.i - x.i || x.a.localeCompare(y.a, "it")), yaz = (M, b) => M.length ? [el("h3", {}, `${b} (${M.length})`), el("div", { class: "kelimeler" }, M.map(x => el("div", { class: x.k ? "kul" : "" }, el("b", { lang: "it" }, x.a), x.tr && el("small", {}, x.tr))))] : [];
+    return el("div", {}, L.length ? [...yaz(L.filter(x => x.k), "Kullandım"), ...yaz(L.filter(x => !x.k), "Gördüm")] : el("p", {}, "Karşılaştığın kelimeler burada birikecek."));
   }
   function adimGecti(id) { const L = Object.values(BOL).flatMap(b => b.sahneler.flatMap(s => s.adimlar.map(a => b.no + a.id))); const i = L.findIndex(x => x.slice(1) === id), j = L.indexOf(S.bolum + S.adim); return i < j || S.biten.includes(+L[i][0]); }
   function ayarlar() {
     const kutu = (k, t) => el("label", { class: "ayar" }, el("input", { type: "checkbox", id: "a-" + k, checked: S.ayar[k], onchange: e => { S.ayar[k] = e.target.checked; kaydet(); ciz(); } }), t);
-    pano("Ayarlar", kutu("tr", "Türkçe çeviriyi hep göster"), sesVar() ? kutu("oku", "Replikleri kendiliğinden seslendir") : el("p", { class: "tr" }, "Bu cihazda İtalyanca ses bulunamadı."), el("p", { class: "tr", style: "margin:10px 0" }, "Oyun her mesajından sonra kendiliğinden kaydedilir."), ekran !== "kapak" && dugme("Kapağa dön", () => { panoKapat(); ekran = "kapak"; ciz(); }));
+    pano("Ayarlar", sesVar() ? kutu("oku", "Replikleri kendiliğinden seslendir") : el("p", { class: "tr" }, "Bu cihazda İtalyanca ses bulunamadı."), el("p", { class: "tr", style: "margin:10px 0" }, "Oyun her mesajından sonra kendiliğinden kaydedilir."), ekran !== "kapak" && dugme("Kapağa dön", () => { panoKapat(); ekran = "kapak"; ciz(); }));
   }
   $("#d-defter").onclick = () => defter(); $("#d-ayar").onclick = ayarlar; $("#perde").onclick = e => { if (e.target.id === "perde") panoKapat(); };
   addEventListener("keydown", e => { if (e.key === "Escape") { if (!$("#perde").hidden) { e.preventDefault(); panoKapat(); } else if (!$("#kelime").hidden) { e.preventDefault(); kapatKelime(); } }
