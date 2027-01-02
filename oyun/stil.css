@@ -117,3 +117,9 @@ textarea::placeholder{color:#6d6350;opacity:1}
 .ipucu u{text-decoration:underline wavy var(--domates) 2px;text-underline-offset:4px;font-weight:600}
 #kelime .yer{display:block;font-weight:600;font-size:16px;line-height:1.3;margin-top:3px}
 .secili{filter:brightness(1.35) saturate(1.2)}
+.cumle{display:flex;gap:10px;align-items:flex-start}.cumle+.cumle{margin-top:4px}.cumle>p{flex:1;padding-top:5px}
+.ses{flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center;color:var(--hardal)}
+.ses .dur{display:none}.ses.calan{background:var(--hardal);color:var(--koyu)}.ses.calan .dur{display:inline}.ses.calan .oynat{display:none}
+.eski .ses{width:44px;height:36px;min-height:36px;background:none;color:var(--krem2)}.eski .cumle{align-items:center}.eski .cumle>p{padding-top:0}
+.belge .ses{background:var(--domates);color:#fff8e8}
+.arac [aria-pressed=true]{background:var(--krem);color:var(--koyu)}

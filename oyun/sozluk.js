@@ -42,6 +42,7 @@ gatto,gatti,m,kedi
 insegnante,insegnanti,mf,öğretmen
 lampada,lampade,f,lamba
 lavoro,lavori,m,iş
+vacanza,vacanze,f,tatil
 lago,laghi,m,göl
 letto,letti,m,yatak
 libro,libri,m,kitap
@@ -126,6 +127,8 @@ so=biliyorum (lo so = biliyorum)
 vuoi=istiyorsun
 me=ben (come me = benim gibi)
 ottant'=seksen
+vent'=yirmi
+trent'=otuz
 d'=-in, -ın (di)
 così=böyle
 lontana=uzak (dişi)
@@ -309,6 +312,11 @@ vecchia=eski; yaşlı (dişi)
 vecchie=eski; yaşlı (dişi, çoğul)
 vecchio=eski; yaşlı (eril)
 ventisette=yirmi yedi
+venti=yirmi
+trenta=otuz
+quaranta=kırk
+purtroppo=ne yazık ki
+giovane=genç
 ventiquattro=yirmi dört
 verde=yeşil
 vero=doğru; vero? = değil mi

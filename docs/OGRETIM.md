@@ -17,6 +17,8 @@
 - Açıklama kartlarına da kelime karşılığı yazılmaz.
 - Çeviri hiçbir bölümde geri gelmez. Beklenen uzunluk: 1–3 bir kısa cümle, 4–8 1–3 cümle, 9–12 2–5 cümle, 13–15 oyuncu karar verir (bölüm sonunda 6–12 cümle). 9'dan sonra amaç da İtalyancaya döner.
 
+**Çok konuştur (kullanıcı isteği, 2 Ocak 2027).** Her bölümde en az 3 `muhabbet` adımı olsun: karakter önce kendinden örnek verir, sonra sorar. Sohbet hikâyeyi bekletir ama zorunlu uzatılmaz; 3 cevaptan sonra oyuncu istediği an geçer. Dinleme düğmesi cümle cümledir.
+
 **İpucu sadece yanlıştan sonra (ya da *Non capisco* deyince) gelir:** 1. diyalogdaki örnek cümle → 2. neye bakacağı → 3. cümlenin başı.
 **Anlatım dili:** 1–8 Türkçe. 9'dan sonra kısa anlatımlar yavaş yavaş İtalyanca. Dilbilgisi kartları hep Türkçe.
 

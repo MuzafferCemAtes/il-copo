@@ -33,6 +33,16 @@ Oyun.bolumler = Oyun.bolumler || {};
     },
 
     jest: {
+      "Nella mia borsa ci sono un panino, un libro e un telefono. E nella tua valigia? Cosa c'è?": "Yağmur hızlanıyor, koltuğa oturuyorsunuz. Çantasını açıp içindekileri tek tek diziyor; sonra bavuluna bakıyor.",
+      "Io ho una macchina vecchia. E tu? Hai una macchina?": "Telefonundan küçük, paslı, dört tekerlekli bir şeyin fotoğrafını gösteriyor.",
+      "Io non sono in vacanza, purtroppo! E tu? Sei in vacanza?": "Üniformasını çekiştirip iç geçiriyor; sonra elleriyle deniz, güneş ve şezlong çiziyor.",
+      "Bene! E adesso, l'autobus.": "Ellerini birbirine vurup ayağa kalkıyor.",
+      "Io ho molti amici a Roccamora: Pina e due gatti! E tu? Hai amici in Italia?": "Telefonunda fotoğraflar: yaşlı bir hanımla kol kola, sonra iki tüylü surat.",
+      "Il caffè qui è buono. E in Turchia? Com'è il caffè?": "Fincanı koklayıp parmaklarını öpüyor.",
+      "Io sono sempre in ritardo! E tu? Sei sempre in ritardo?": "Saatine bakıp irkiliyor, sonra omuz silkiyor.",
+      "In questa casa ci sono molti libri. E a casa tua? Cosa c'è?": "Duvarlardaki dolu rafları gösteriyor.",
+      "Nico ha ventisette anni. E tu? Quanti anni hai?": "Parmaklarıyla önce iki, sonra yedi yapıyor; ardından seni gösteriyor.",
+      "La mia cucina è piccola, ma è calda. E la tua camera? Com'è?": "Kollarını açınca iki duvara birden değiyor; ellerini sobaya tutuyor. Sonra yukarıyı gösteriyor.",
       "E tu? Chi sei?": "Fincanı itip merakla sana eğiliyor.",
       "Ciao, {ad}! E buona fortuna!": "Kapıyı senin için tutuyor; kapı elinde kalıyor.",
       "E Lei? Come si chiama?": "Nazikçe başını eğip bekliyor.",
@@ -152,6 +162,16 @@ Oyun.bolumler = Oyun.bolumler || {};
           selam(r("Buonasera!", "İyi akşamlar!", "gulen")), tesekkur,
           { eger: /\b(dove siamo|dov'e roccamora|che paese)\b/, cevap: [r("Siamo a Roccamora. È un paese piccolo.", "Roccamora'dayız. Küçük bir kasaba.")] }
         ] },
+      { id: "o3b", tur: "muhabbet", kisi: "sergio", durumOzeti: "Piove forte. Sergio e il passeggero aspettano nell'autobus e parlano un po' per conoscersi.",
+        bilgi: ["Sergio è di Lucca", "Ha una borsa piccola con un panino, un libro e un telefono", "Ha una macchina vecchia", "È l'autista della linea 7"], konular: "cosa c'è nella valigia, la macchina, il viaggio, il telefono, la pioggia, sei in vacanza, sei stanco",
+        hedefler: [
+          { id: "bavulda", soru: [r("Nella mia borsa ci sono un panino, un libro e un telefono. E nella tua valigia? Cosa c'è?", "Çantamda bir sandviç, bir kitap ve bir telefon var. Ya senin bavulunda? Ne var?")], amac: "Bavulunda neler var, say. (Uydurabilirsin.)", basit: [r("C'è un libro? C'è un telefono?", "Kitap var mı? Telefon var mı?")],
+            ipucu: ["ci sono un panino, un libro e un telefono", "Sergio kendi çantasını saydı. Aynı cümleye kendi eşyalarını koy.", "Ci sono …"], ornek: "Ci sono un libro e un telefono.", cevap: [r("Ah, bene!", "Ha, güzel!", "gulen")], gec: [r("Va bene!", "Tamam!")] },
+          { id: "araba", soru: [r("Io ho una macchina vecchia. E tu? Hai una macchina?", "Benim eski bir arabam var. Ya senin? Araban var mı?")], amac: "Araban var mı, yok mu, söyle.", basit: [r("Una macchina: sì o no?", "Araba: evet mi, hayır mı?")],
+            ipucu: ["Io ho una macchina vecchia", "“Hai…?” sorusuna “Ho…” ya da “Non ho…” ile cevap verilir.", "No, non …"], ornek: "No, non ho una macchina.", cevap: [r("Va bene!", "Tamam!", "gulen")], gec: [r("Va bene!", "Tamam!")] },
+          { id: "tatil", soru: [r("Io non sono in vacanza, purtroppo! E tu? Sei in vacanza?", "Ben ne yazık ki tatilde değilim! Ya sen? Tatilde misin?")], amac: "Tatilde olduğunu söyle.", basit: [r("Sei qui per il lavoro? O sei in vacanza?", "İş için mi buradasın, yoksa tatilde misin?")],
+            ipucu: ["Io non sono in vacanza", "Sergio'nun cümlesinden “değil” diyen kelimeyi çıkar.", "Sì, sono …"], ornek: "Sì, sono in vacanza.", cevap: [r("Che bello!", "Ne güzel!", "gulen")], gec: [r("Va bene!", "Tamam!")] }
+        ], kapanis: [r("Bene! E adesso, l'autobus.", "Güzel! Şimdi de otobüs.")] },
       { id: "o4", tur: "replik", kisi: "sergio", satirlar: [
         r("C'è un problema. È il motore? Non lo so.", "Bir sorun var. Motor mu? Bilmiyorum.", "endise"),
         r("Non sono un meccanico. Sono solo l'autista!", "Tamirci değilim. Sadece şoförüm!"),
@@ -208,7 +228,7 @@ Oyun.bolumler = Oyun.bolumler || {};
         acilis: [r("Buonasera! Lei è tutto bagnato!", "İyi akşamlar! Sırılsıklamsınız!", "gulen"), r("Io sono Pina. Ho ottant'anni e non sento bene!", "Ben Pina. Seksen yaşındayım, iyi duymuyorum!")],
         hedefler: [
           { id: "otelpina", oyuncuSorar: true, amac: "Pina'ya burada otel olup olmadığını sor.", basit: [r("Come? Cosa c'è?", "Efendim? Ne var?")], ipucu: ["Albergo Miralago", "Duraktaki reklamda büyük harflerle ne yazıyordu? “C'è…?” ile sor.", "Scusi, c'è un …"], ornek: "Buonasera signora, c'è un albergo qui?", gec: [r("Un albero? Sì, c'è un albero in piazza!", "Ağaç mı? Evet, meydanda bir ağaç var!")] },
-          { id: "albero", amac: "Pina yanlış duydu, başka bir şey gösteriyor! Onu değil, otel aradığını söyle.", basit: [r("È un bell'albero, no?", "Güzel bir ağaç, değil mi?")], ipucu: ["Non sono un meccanico. Sono solo l'autista!", "Sergio “o değil, bu” derken ilk cümleye hangi kelimeyle başlamıştı?", "No, non un albero, …"], ornek: "No, non un albero! Un albergo!", gec: [r("Ah, un albergo! No, qui non c'è.", "Ha, otel! Yok, burada yok.")] }
+          { id: "albero", sabit: true, amac: "Pina yanlış duydu, başka bir şey gösteriyor! Onu değil, otel aradığını söyle.", basit: [r("È un bell'albero, no?", "Güzel bir ağaç, değil mi?")], ipucu: ["Non sono un meccanico. Sono solo l'autista!", "Sergio “o değil, bu” derken ilk cümleye hangi kelimeyle başlamıştı?", "No, non un albero, …"], ornek: "No, non un albero! Un albergo!", gec: [r("Ah, un albergo! No, qui non c'è.", "Ha, otel! Yok, burada yok.")] }
         ],
         niyetler: [
           { hedef: "otelpina", eger: /\b(albergo|hotel|dormire|camera|letto)\b/, cevap: [r("Un albero? Sì, c'è un albero! È lì, in piazza!", "Ağaç mı? Evet, bir ağaç var! Orada, meydanda!", "gulen")] },
@@ -232,7 +252,7 @@ Oyun.bolumler = Oyun.bolumler || {};
         hedefler: [
           { id: "ad2", gercek: "ad", amac: "Nico'ya kim olduğunu söyle.", soru: [r("E tu? Chi sei?", "Ya sen? Kimsin?")], basit: [r("Il tuo nome?", "Adın?")], ipucu: ["Io mi chiamo Sergio", "Sergio'ya da söylemiştin. Daha kısası: “Io sono…”", "Ciao, sono …"], ornek: "Ciao Nico! Sono Kaan, piacere!", gec: [r("Va bene, niente nome!", "Tamam, isim yok!")] },
           { id: "neden", amac: "Neden Roccamora'da olduğunu anlat: otobüse ne oldu?", soru: [r("Ma perché sei a Roccamora?", "Peki neden Roccamora'dasın?")], basit: [r("Cosa c'è? C'è un problema?", "Ne var? Bir sorun mu var?")], ipucu: ["L'autobus è rotto.", "Sergio'nun sana söylediği ilk şeydi.", "Perché l'autobus …"], ornek: "Perché l'autobus è rotto e non c'è un altro autobus.", gec: [r("Ah, l'autobus è rotto!", "Ha, otobüs bozuk!")] },
-          { id: "millet", gercek: "sehir", amac: "Nico aksanını fark etti. İtalyan olmadığını, nereli olduğunu söyle.", soru: [r("Hai un accento... Non sei italiano, vero?", "Bir aksanın var... İtalyan değilsin, değil mi?")], basit: [r("Di dove sei?", "Nerelisin?")], ipucu: ["Non sei italiano, vero?", "Nico “sei” dedi. Kendinden söz ederken “sei” yerine ne dersin?", "No, non sono italiano, …"], ornek: "No, non sono italiano. Sono turco.", gec: [r("Turco? Davvero?", "Türk mü? Gerçekten mi?")] }
+          { id: "millet", sabit: true, gercek: "sehir", amac: "Nico aksanını fark etti. İtalyan olmadığını, nereli olduğunu söyle.", soru: [r("Hai un accento... Non sei italiano, vero?", "Bir aksanın var... İtalyan değilsin, değil mi?")], basit: [r("Di dove sei?", "Nerelisin?")], ipucu: ["Non sei italiano, vero?", "Nico “sei” dedi. Kendinden söz ederken “sei” yerine ne dersin?", "No, non sono italiano, …"], ornek: "No, non sono italiano. Sono turco.", gec: [r("Turco? Davvero?", "Türk mü? Gerçekten mi?")] }
         ],
         niyetler: [
           { hedef: "ad2", eger: c => !!c.ad, cevap: c => [r(`${c.ad}! Bel nome!`, `${c.ad}! Güzel isim!`, "gulen")] },
@@ -250,6 +270,16 @@ Oyun.bolumler = Oyun.bolumler || {};
         r("E ho sete, ma il caffè è per te.", "Susadım da, ama kahve senin.") ] },
       { id: "b4", tur: "fark", konu: "A1-2", soru: "Nico “sono stanco” dedi ama “ho fame” dedi. İkisi de kendi hâlini anlatıyor. Neden biri “sono”, öbürü “ho”?",
         baslik: "sono mu, ho mu?", kart: ["**sono** (essere): kim ya da nasıl olduğun. Sono turco. Sono stanco.", "**ho** (avere): sahip olduğun şey. Ho una valigia.", "Bazı hâllere ve yaşa da “sahip olunur”:", "**Ho** fame · **ho** sete · **ho** freddo · **ho** sonno · **ho** trent'anni", "sono, sei, è, siamo, siete, sono · ho, hai, ha, abbiamo, avete, hanno"] },
+      { id: "b4b", tur: "muhabbet", kisi: "nico", durumOzeti: "Nico e il ragazzo bevono un caffè al bar e chiacchierano. Nico è curioso e scherza.",
+        bilgi: ["Nico è di Roccamora e ha 27 anni", "È sempre in ritardo", "Ha molti amici a Roccamora: Pina e due gatti", "Il caffè del bar è buono", "Del suo lavoro dice solo: Boh, è una lunga storia"], konular: "gli amici, il caffè, il ritardo, la Turchia, sei solo, la fame, i gatti",
+        hedefler: [
+          { id: "arkadas", soru: [r("Io ho molti amici a Roccamora: Pina e due gatti! E tu? Hai amici in Italia?", "Roccamora'da çok arkadaşım var: Pina ve iki kedi! Ya senin? İtalya'da arkadaşın var mı?")], amac: "İtalya'da arkadaşın var mı, yok mu, söyle.", basit: [r("Un amico in Italia: sì o no?", "İtalya'da bir arkadaş: var mı, yok mu?")],
+            ipucu: ["Io ho molti amici a Roccamora", "“Hai…?” sorusuna “Ho…” ya da “Non ho…” ile cevap verilir.", "No, non ho …"], ornek: "No, non ho amici in Italia.", cevap: [r("Ma no! Ci sono io!", "Olur mu! Ben varım!", "gulen")], gec: [r("Va bene!", "Tamam!")] },
+          { id: "kahve", soru: [r("Il caffè qui è buono. E in Turchia? Com'è il caffè?", "Buradaki kahve iyidir. Ya Türkiye'de? Kahve nasıl?")], amac: "Türkiye'deki kahve nasıl, anlat.", basit: [r("In Turchia il caffè è buono? È caldo?", "Türkiye'de kahve iyi mi? Sıcak mı?")],
+            ipucu: ["Il caffè qui è buono", "Nico'nun cümlesinde yeri değiştir.", "In Turchia il caffè …"], ornek: "In Turchia il caffè è buono e caldo.", cevap: [r("Davvero? Interessante!", "Gerçekten mi? İlginç!", "gulen")], gec: [r("Va bene!", "Tamam!")] },
+          { id: "gec", soru: [r("Io sono sempre in ritardo! E tu? Sei sempre in ritardo?", "Ben hep geç kalırım! Ya sen? Sen de hep geç kalır mısın?")], amac: "Sen hep geç kalır mısın, söyle.", basit: [r("Tu, in ritardo: sì o no?", "Sen, gecikmek: evet mi, hayır mı?")],
+            ipucu: ["Io sono sempre in ritardo!", "“Sei…?” sorusuna “Sono…” ya da “Non sono…” ile cevap verilir.", "No, non sono …"], ornek: "No, non sono sempre in ritardo.", cevap: [r("Ah! Bravo!", "Ha! Aferin!", "gulen")], gec: [r("Va bene!", "Tamam!")] }
+        ], kapanis: [r("Bravo, {ad}!", "Aferin {ad}!", "gulen")] },
       { id: "b5", tur: "sohbet", kisi: "nico", durumOzeti: "Il ragazzo turco cerca un posto per dormire. Nico è contento di aiutare.",
         bilgi: ["A Roccamora non c'è un albergo", "C'è la casa di Teresa", "Teresa è un'insegnante in pensione, molto gentile, e ha una camera libera", "La casa è in piazza, la porta è rossa", "Dietro la porta verde c'è un cane", "Al bar c'è un panino"],
         hedefler: [
@@ -336,8 +366,8 @@ Oyun.bolumler = Oyun.bolumler || {};
         bilgi: ["Sul tavolo ci sono tre libri e una chiave", "Gli occhiali non sono sul tavolo: sono sulla testa di Teresa"],
         acilis: [r("{ad}! Non trovo la chiave e non trovo gli occhiali!", "{ad}! Anahtarı da gözlüğü de bulamıyorum!", "endise")],
         hedefler: [
-          { id: "masa", amac: "Teresa için masaya bak: üstünde neler var?", soru: [r("Guarda sul tavolo: cosa c'è?", "Masaya bak: ne var?")], basit: [r("C'è la chiave? Sì o no?", "Anahtar var mı? Evet mi, hayır mı?")], ipucu: ["Sul tavolo ci sono tre libri.", "Tek şey için “c'è”, birden fazla şey için “ci sono”. Odadaki eşyalara dokununca isimlerini görmüştün.", "Sul tavolo ci sono …"], ornek: "Ci sono tre libri e c'è una chiave.", gec: [r("La chiave è lì? Bene!", "Anahtar orada mı? Güzel!")] },
-          { id: "gozluk", amac: "Gözlük masada yok. Ona söyle.", soru: [r("E gli occhiali? Ci sono?", "Ya gözlük? Var mı?")], basit: [r("Gli occhiali: sì o no?", "Gözlük: evet mi, hayır mı?")], ipucu: ["Non c'è?", "Tek şey yoksa “non c'è”. Gözlük ise “gli occhiali”, yani çoğul.", "No, gli occhiali …"], ornek: "No, gli occhiali non ci sono.", gec: [r("Niente occhiali?", "Gözlük yok mu?")] }
+          { id: "masa", sabit: true, amac: "Teresa için masaya bak: üstünde neler var?", soru: [r("Guarda sul tavolo: cosa c'è?", "Masaya bak: ne var?")], basit: [r("C'è la chiave? Sì o no?", "Anahtar var mı? Evet mi, hayır mı?")], ipucu: ["Sul tavolo ci sono tre libri.", "Tek şey için “c'è”, birden fazla şey için “ci sono”. Odadaki eşyalara dokununca isimlerini görmüştün.", "Sul tavolo ci sono …"], ornek: "Ci sono tre libri e c'è una chiave.", gec: [r("La chiave è lì? Bene!", "Anahtar orada mı? Güzel!")] },
+          { id: "gozluk", sabit: true, amac: "Gözlük masada yok. Ona söyle.", soru: [r("E gli occhiali? Ci sono?", "Ya gözlük? Var mı?")], basit: [r("Gli occhiali: sì o no?", "Gözlük: evet mi, hayır mı?")], ipucu: ["Non c'è?", "Tek şey yoksa “non c'è”. Gözlük ise “gli occhiali”, yani çoğul.", "No, gli occhiali …"], ornek: "No, gli occhiali non ci sono.", gec: [r("Niente occhiali?", "Gözlük yok mu?")] }
         ],
         niyetler: [
           { hedef: "gozluk", aktif: true, eger: /\b(no|non)\b/, cevap: [r("Non ci sono? Ah, eccoli! Sono sulla mia testa!", "Yok mu? Ha, işte buradalar! Kafamın üstünde!", "gulen")] },
@@ -396,6 +426,16 @@ Oyun.bolumler = Oyun.bolumler || {};
           { hedef: "teresasor", eger: /\bgatt[oi]\b/, cevap: [r("I gatti? Sono molti e sono belli!", "Kediler mi? Çoklar ve güzeller!", "gulen")] },
           { hedef: "teresasor", eger: /\b(roccamora|chiesa|piazza)\b/, cevap: [r("Roccamora è piccola, ma è bella.", "Roccamora küçük ama güzel.", "gulen")] }, tesekkur
         ] },
+      { id: "u2b", tur: "muhabbet", kisi: "teresa", durumOzeti: "Teresa e il ragazzo sono ancora a tavola. Teresa è curiosa e gentile, fa domande semplici sulla sua vita.",
+        bilgi: ["Teresa è un'insegnante in pensione, vive sola", "In casa ci sono molti libri", "La cucina è piccola ma calda", "Nico ha 27 anni", "La scuola è chiusa: è una lunga storia, e cambia discorso"], konular: "la tua casa, l'età, la camera, i libri, la famiglia, gli amici, la tua città, il tuo lavoro",
+        hedefler: [
+          { id: "evde", soru: [r("In questa casa ci sono molti libri. E a casa tua? Cosa c'è?", "Bu evde çok kitap var. Ya senin evinde? Ne var?")], amac: "Evinde neler var, anlat.", basit: [r("A casa tua c'è un gatto? Ci sono molti libri?", "Evinde kedi var mı? Çok kitap var mı?")],
+            ipucu: ["In questa casa ci sono molti libri", "Teresa'nın cümlesini kendi evinle kur: “A casa mia…”", "A casa mia c'è …"], ornek: "A casa mia c'è un gatto e ci sono molti libri.", cevap: [r("Che bello!", "Ne güzel!", "gulen")], gec: [r("Va bene!", "Tamam!")] },
+          { id: "yas", soru: [r("Nico ha ventisette anni. E tu? Quanti anni hai?", "Nico yirmi yedi yaşında. Ya sen? Kaç yaşındasın?")], amac: "Yaşını söyle. (Rakamla da yazabilirsin.)", basit: [r("Hai vent'anni? Trenta? Quaranta?", "Yirmi yaşında mısın? Otuz mu? Kırk mı?")],
+            ipucu: ["Nico ha ventisette anni", "Nico barda kendi yaşını da söylemişti: “Ho…”", "Ho … anni"], ornek: "Ho trent'anni.", cevap: [r("Ah, sei giovane!", "Ha, gençsin!", "gulen")], gec: [r("Va bene!", "Tamam!")] },
+          { id: "odan", soru: [r("La mia cucina è piccola, ma è calda. E la tua camera? Com'è?", "Mutfağım küçük ama sıcak. Ya senin odan? Nasıl?")], amac: "Odan nasıl, söyle.", basit: [r("La camera è bella? È calda?", "Oda güzel mi? Sıcak mı?")],
+            ipucu: ["La mia cucina è piccola, ma è calda", "Aynı cümleyi oda için kur. İki özellik seç.", "La camera è …"], ornek: "La camera è piccola, ma è bella.", cevap: [r("Bene! Grazie!", "Güzel! Teşekkürler!", "gulen")], gec: [r("Va bene!", "Tamam!")] }
+        ], kapanis: [r("Bene, {ad}. Il tuo italiano è bello!", "Güzel {ad}. İtalyancan güzel!", "gulen")] },
       { id: "u3", tur: "rapor", kisi: "teresa", acilis: [r("Ho un quaderno per gli ospiti. Ecco una pagina per te.", "Misafirler için bir defterim var. İşte sana bir sayfa.", "gulen"), r("Scrivi: chi sei, di dove sei, cosa hai con te.", "Yaz: kimsin, nerelisin, yanında neyin var.")],
         durumOzeti: "Teresa ha un quaderno per gli ospiti. Il ragazzo scrive 1–3 frasi: chi è, di dov'è, cosa ha con sé.", bilgi: [],
         hedefler: [{ id: "rapor", amac: "Misafir defterine 1–3 kısa cümle yaz: kimsin, nerelisin, yanında neyin var?", anlam: "Oyuncu kendisi hakkında en az bir İtalyanca cümle yazdı", ipucu: ["Scrivi: chi sei, di dove sei, cosa hai con te.", "Üç kısa cümle: “Mi chiamo…”, “Sono…”, “Ho…”. Hepsini bugün söyledin.", "Mi chiamo … Sono di …"], ornek: "Mi chiamo Kaan. Sono turco, di Ankara. Ho uno zaino e un libro." }],

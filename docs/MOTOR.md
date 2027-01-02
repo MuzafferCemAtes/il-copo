@@ -28,7 +28,8 @@ Yerel kontrol sadece **emin olduğunda** karar verir. Tanımadığı cevaba "yan
 - `modelTier: "default"`. `quick` konuşma ve düzeltme için kullanılmaz.
 - Çağrılar hafızasızdır. Gönderilen: kısa karakter kartı, sahne amacı, karakterin **bildikleri**, seviye sınırı, ilgili yalan defteri satırları, son 6 replik.
 - Karakterin bilmediği sır isteğe **hiç yazılmaz**.
-- Bu çağrılar oyuncunun kendi limitinden düşer. Bölüm başına serbest mesaj hedefi: A1 0–8, A2 8–15, B1 15–25. Bu bir tasarım hedefidir, 1. bölümden sonra ölçülür.
+- Bu çağrılar oyuncunun kendi limitinden düşer. Kullanıcı 2 Ocak 2027'de Claude'un daha çok konuşmasını istedi: karakterler serbest cevaplarda Claude'la konuşur, bölüm başına üst sınır 120 çağrıdır. Sadece bilgi soran, tek doğru cevabı olan (`sabit`) hedeflerde yerel cevap yeter.
+- **`muhabbet` adımı:** serbest sohbet. Alanları `bilgi` (karakterin kendi hakkında söyleyebilecekleri), `konular`, 3 hazır `hedefler` (Claude yoksa sırayla sorulur), `kapanis`. Claude her cevapta yeni soruyu, Türkçe amacı ve ipuçlarını üretir. 3 cevaptan sonra "Hikâyeye devam" çıkar, en çok 20 cevap sürer. `bilgi`ye sır yazılmaz.
 
 ### Beklenen cevap (`sample.json`)
 ```json

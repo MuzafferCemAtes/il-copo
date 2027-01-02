@@ -10,6 +10,7 @@ for (const b of Object.values(Oyun.bolumler)) for (const s of b.sahneler) for (c
   for (const h of a.hedefler || []) { for (const L of [h.soru, h.basit, h.gec]) L?.forEach(x => kontrol(x.it)); kontrol(h.ornek); if (!h.gec && a.tur !== "rapor") kotu(a.id, h.id, "gec yok"); if (!h.basit && a.tur !== "rapor") kotu(a.id, h.id, "basit yok"); }
   for (const n of a.niyetler || []) (typeof n.cevap === "function" ? ["valigia non ho", "male", "mare", "autobus", "sonno", "bagnato", "stanco", "piccola", "zaino"].flatMap(t => { try { return n.cevap({ t, ad: "Cem", sehir: "Ankara" }); } catch { return []; } }) : n.cevap).forEach(x => kontrol(x.it));
   if (a.tur === "sohbet" && !a.acilis && !a.hedefler[0].soru) kotu(a.id, "karakter sahneye sözsüz başlıyor");
+  if (a.tur === "muhabbet") for (const h of a.hedefler) { h.cevap.forEach(x => kontrol(x.it)); const d = K.duzelt(h.ornek); if (d.duz.length) kotu("örnek düzeltildi", h.ornek, d.duz); }
   if (a.tur === "sohbet") { const tamam = []; for (const h of a.hedefler) { const y = K.yerel(a, { tamam }, h.ornek); if (!y.hedefler.includes(h.id)) kotu(a.id, h.id, "örnek tanınmadı:", h.ornek); if (y.duz.length) kotu("örnek düzeltildi", h.ornek, y.duz); if (!y.emin) console.log("  (emin değil)", h.ornek); tamam.push(h.id); } }
 }
 if (eksik.size) kotu("sözlükte yok:", [...eksik].join(", "));

@@ -11,7 +11,7 @@
 - Yeni bölüm: `oyun/bolumler/bolumXX.js` yaz, `oyun/index.html` içine `<script>` satırı ekle. Adım türleri `motor.js` başında anlatılır.
 - Adım kimlikleri (`o1`, `b2`…) kayıtta tutulur ve bütün bölümlerde **tekil** olmalı. Yayımlanmış kimliği değiştirme.
 - `node test/deneme.js`: sözlük kapsamı, örnek cevaplar, düzeltme kuralları. `node test/oyna.js [klasör] [yedek|claude|bozuk|limit]`: telefon boyutunda baştan sona oynar. `oyna.js` şimdilik 1. bölüme göre yazılı.
-- Yerel kontrol hedefi tanır ama cümleyi bilinen doğru kalıplarla (`konusma.js` → `KALIP`) eşleştiremezse, bölümde 12 çağrıya kadar düzeltme için Claude'a sorar. Yeni konuların kalıpları `KALIP`'a eklenmeli.
+- Yerel kontrol hedefi tanır ama cümleyi bilinen doğru kalıplarla (`konusma.js` → `KALIP`) eşleştiremezse, Claude'a sorar; serbest hedeflerde kesin hata yoksa karakterin cevabını da Claude verir (bölümde en çok 120 çağrı). Yeni konuların kalıpları `KALIP`'a eklenmeli.
 - Plan panosu ve yalan defteri deftere bağlı ama boşken görünmez (`S.plan`, `S.yalan`: `{t}` listesi). Yalan çelişkisi denetimi 4. bölümde yazılacak.
 
 ## Öğretilen konular
@@ -53,5 +53,6 @@
 **Henüz denenmedi:** gerçek Claude çağrısı, Claude sesi, mikrofon ve bulut kaydı (denemeler sahte Claude ile yapıldı).
 
 ## Kullanıcı notları
+- **2 Ocak 2027:** "Dinle" bütün diyaloğu okuyordu; sadece istediği cümleyi dinlemek istiyor. Claude oyuna daha çok katılsın, onu daha çok konuştursun: dili ne kadar kullanırsa o kadar hızlı öğrenir. → Her cümleye kendi düğmesi, 1. bölüme üç serbest sohbet (o3b, b4b, u2b) eklendi. **Bütün bölümlerde uygula.**
 - **1 Ocak 2027 (1. bölümü biraz oynadı):** Türkçe karşılıklara bakıp durmak İtalyancaya odaklanmasını bozdu. Castelluce'de anlamı bağlamdan çıkarmayı ve kelimelerin sonradan verilmesini sevmişti. İstediği: ne yazacağını söyle, nasıl yazacağını söyleme; diyalogdan kopya çeksin; yanlışsa ipucu ver; doğru yazınca hikâye sürsün; kelimeler bölüm sonunda gelsin. → Motor ve 1. bölüm buna göre değişti, kural `OGRETIM.md`'de. **Bütün bölümlerde uygula.**
 - Başlangıç notu: önceki oyunda günler kısa geldi, "çok bir şey öğrenmiş gibi hissetmiyorum" dedi. Bu oyunda yazma çok, bölümler uzun olmalı.
